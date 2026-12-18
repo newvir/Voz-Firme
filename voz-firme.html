@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Voz Firme</title>
+<meta name="description" content="Treino diário de dicção, voz encorpada e exercícios vocais do canto aplicados à fala, com medidor de voz pelo microfone.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gabarito:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#231826;--pane:#34223a;--line:#553d5d;--ink:#f7eef4;--mute:#cdb8cd;--voz:#ffc7a0;--alvo:#8ad0cb}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,Figtree,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,40px)}
+button,select{font:inherit;color:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;padding:8px 16px;cursor:pointer}
+button:hover{border-color:var(--mute)}
+select{background:var(--pane);font-size:16px}
+button.go{background:var(--voz);border-color:var(--voz);color:#2b1a20;font-weight:600;padding-inline:26px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--alvo);outline-offset:2px}
+.mute{color:var(--mute)}
+audio{width:100%;max-width:420px;height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:14px}
+header h1{font-size:26px}
+nav{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+nav button{border:0;padding:8px 12px;color:var(--mute)}
+nav button[aria-current=page]{color:var(--ink);background:var(--pane);font-weight:600}
+#micb{font-size:15px}
+#micb.on{border-color:var(--alvo);color:var(--alvo)}
+@media(max-width:720px){header .wrap{justify-content:space-between}nav{order:3;flex:1 0 100%;flex-wrap:nowrap;justify-content:space-between}nav button{flex:none;padding:8px 7px;font-size:15px;white-space:nowrap}}
+</style>
+<header><div class="wrap">
+  <h1>Voz Firme</h1>
+  <nav id="nav" aria-label="Seções">
+    <button data-v="treino" aria-current="page">Treino</button>
+    <button data-v="lista">Exercícios</button>
+    <button data-v="voz">Minha voz</button>
+    <button data-v="prog">Progresso</button>
+  </nav>
+  <button id="micb">Ligar microfone</button>
+</div></header>
+
+<main>
+<style>
+#player{background:var(--pane)}
+#player .wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(20px,3vw,44px);padding-block:clamp(20px,3vw,36px)}
+#exn{font-size:clamp(28px,4vw,42px)}
+#exh{max-width:66ch;margin-top:8px}
+#exf{color:var(--alvo);font-size:15px}
+#cue{min-height:88px;display:flex;align-items:center;justify-content:center;text-align:center;font:600 clamp(22px,3.2vw,34px)/1.25 Gabarito,sans-serif;margin-top:14px;text-wrap:balance}
+#cue.txt{font:500 clamp(18px,2.1vw,22px)/1.65 Figtree,sans-serif;text-align:left;justify-content:flex-start;text-wrap:wrap;max-width:62ch}
+#fase{font-size:17px;color:var(--alvo);margin-top:6px}
+#cue i{font-style:normal;color:var(--mute);font-weight:400}
+#cue span.now{background:#5b4264;border-radius:6px;box-shadow:0 0 0 4px #5b4264}
+#cue span.ok{color:var(--alvo)}
+#cue span.no{color:var(--voz);text-decoration:underline wavy 2px;text-underline-offset:6px}
+#cv{display:block;width:100%;height:clamp(210px,34vh,320px);background:var(--bg);border-radius:18px;margin-top:10px}
+#live{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;font-size:15px;color:var(--mute);min-height:24px;margin-top:8px;font-variant-numeric:tabular-nums}
+#ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+#ctl label{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px}
+#ctl input{width:20px;height:20px;accent-color:var(--alvo)}
+#msg{margin-top:10px;color:var(--voz);max-width:66ch}
+#msg:empty{display:none}
+#res{margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
+#nums{display:flex;flex-wrap:wrap;gap:14px 36px}
+#nums b{display:block;font:700 34px/1.1 Gabarito,sans-serif;color:var(--voz)}
+#nums small{font-size:14px;color:var(--mute)}
+#tip{margin:12px 0;max-width:64ch}
+#play{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#side h2{font-size:22px}
+#ask{margin:10px 0}
+#ask p{font-size:15px}
+#ask div{display:flex;gap:6px;margin-top:6px}
+#ask button{flex:1 1 auto;padding:6px 10px;font-size:15px}
+#ask .lk{border:0;padding:0;color:var(--alvo);text-decoration:underline;text-underline-offset:3px;flex:none}
+#side h3{font-size:17px;margin:20px 0 8px}
+#oc{display:grid;gap:6px}
+#oc button{text-align:left;line-height:1.3}#oc small{display:block;font-size:14px;color:var(--mute)}
+#len{display:flex;gap:6px;margin:12px 0}
+#len button{flex:1;padding-inline:4px}
+#len button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+#steps{list-style:none;margin:0;padding:0}
+#steps button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;border:0;padding:8px 10px;border-radius:10px}
+#steps button[aria-current=step]{background:#4a3252;font-weight:600}
+#steps span{flex:1}
+#steps svg{flex:none;width:20px;height:20px}
+#steps small{font-size:14px;color:var(--mute);font-weight:400}
+#tut{margin-top:16px;background:var(--bg);border-radius:18px;overflow:clip}
+#tut summary{cursor:pointer;padding:12px 18px;font-weight:600;min-height:48px}
+#tutg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;padding:4px 18px 18px}
+#vid{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#150d17}
+#vid video{position:absolute;inset:0;width:100%;height:100%;background:#150d17}
+#vid iframe,#vid img{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+#vid button{position:absolute;inset:0;width:100%;border:0;border-radius:0;padding:0;display:grid;place-items:center;background:#150d1766}
+#vid button span{background:var(--voz);color:#2b1a20;font-weight:600;border-radius:12px;padding:12px 20px}
+#vt1{font-size:15px;margin-top:8px}
+#vops{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:15px;margin-top:4px}
+#vops button,#vops a{border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;color:var(--alvo);text-decoration:underline;text-underline-offset:3px;background:none}
+#swap{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#swap input{flex:1 1 200px;font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--pane);color:var(--ink);padding:8px 12px}
+#how ol{margin:0;padding-left:22px}#how li{margin-bottom:6px}
+#how p{margin-top:8px;font-size:15px}
+#how p b{color:var(--alvo)}#how p.er b{color:var(--voz)}
+#how button{margin-top:12px}
+@media(max-width:860px){#player .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){#tutg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-treino">
+  <div id="player"><div class="wrap">
+    <div>
+      <p id="exf"></p>
+      <h2 id="exn"></h2>
+      <p id="exh"></p>
+      <details id="tut"><summary>Como fazer, com vídeo</summary><div id="tutg">
+        <div><div id="vid"></div><p id="vt1"></p><div id="vops"></div>
+          <form id="swap" hidden><input id="vurl" type="url" placeholder="Cole o link do YouTube" aria-label="Link do YouTube"><button>Salvar</button></form></div>
+        <div id="how"></div>
+      </div></details>
+      <div id="cue" aria-live="polite"></div>
+      <canvas id="cv" role="img" aria-label="Traçado da sua voz: para cima é mais agudo, para baixo é mais grave"></canvas>
+      <div id="live"><span id="l1"></span><span id="l2"></span></div>
+      <div id="ctl">
+        <button class="go" id="go">Começar</button>
+        <button id="nx" hidden>Próxima frase</button>
+        <button id="hear" hidden>Ouvir o exemplo</button>
+        <label id="guial" hidden><input type="checkbox" id="guia" checked> Voz guia</label>
+        <label id="togl" hidden><input type="checkbox" id="tog"> Tocar junto (com fone)</label>
+        <label id="pacel" hidden>Ritmo <select id="pace"><option value="0">Sem guia</option><option value="90">Devagar</option><option value="140">Natural</option><option value="185">Rápido</option></select></label>
+        <button id="skip">Pular</button>
+      </div>
+      <p id="msg" role="status"></p>
+      <div id="res" hidden>
+        <div id="nums"></div>
+        <p id="tip"></p>
+        <div id="play"></div>
+      </div>
+    </div>
+    <aside id="side">
+      <h2 id="sidet">Treino de hoje</h2>
+      <div id="ask"></div>
+      <div id="len" role="group" aria-label="Duração do treino">
+        <button data-l="5">5 min</button><button data-l="10">10 min</button><button data-l="15">15 min</button>
+      </div>
+      <ol id="steps"></ol>
+      <h3>Para a ocasião</h3>
+      <div id="oc"><button data-o="antes">Antes de gravar ou atender<small>cerca de 4 minutos</small></button><button data-o="depois">Depois de falar muito<small>cerca de 2 minutos</small></button></div>
+    </aside>
+  </div></div>
+  <style>
+  #care{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 40px;padding-block:clamp(28px,4vw,48px)}
+  #care h3{font-size:20px;margin-bottom:6px}
+  @media(max-width:760px){#care{grid-template-columns:minmax(0,1fr)}}
+  </style>
+  <div class="wrap" id="care">
+    <div><h3>Encorpada não é forçada</h3><p class="mute">O treino não muda o tamanho das suas pregas vocais. O que dá corpo à voz é falar relaxado, com ar suficiente e ressonância. Empurrar a voz para baixo deixa ela rouca e cansa.</p></div>
+    <div><h3>Doeu ou arranhou, pare</h3><p class="mute">Exercício certo não machuca. Com a garganta inflamada ou rouca, não treine: descanse. Beba água antes e durante. Rouquidão que passa de duas semanas pede um otorrino, e quem orienta treino de voz é o fonoaudiólogo.</p></div>
+    <div><h3>Sotaque não é defeito</h3><p class="mute">Dicção boa é a pessoa entender tudo de primeira. Dá para falar muito claro com o seu jeito de falar, sem imitar voz de locutor.</p></div>
+  </div>
+</section>
+
+<style>
+.pg{padding-block:clamp(24px,4vw,44px)}
+.pg>h2{font-size:clamp(28px,4vw,40px)}
+.pg>p{max-width:66ch;margin-top:8px}
+.grp{display:grid;grid-template-columns:240px minmax(0,1fr);gap:8px 36px;padding-block:24px;border-top:1px solid var(--line);margin-top:24px}
+.grp h3{font-size:22px}
+.grp p{font-size:15px;margin-top:6px}
+.exs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px}
+.exs button{text-align:left;background:var(--pane);border-color:transparent;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.exs button:hover{border-color:var(--voz)}
+.exs b{font-weight:600}
+.exs small{font-size:14px;color:var(--mute)}
+@media(max-width:760px){.grp{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-lista" hidden><div class="wrap pg">
+  <h2>Todos os exercícios</h2>
+  <p class="mute">Escolha um para treinar sozinho, fora do treino do dia.</p>
+  <div id="cat"></div>
+</div></section>
+
+<style>
+#scale{position:relative;height:120px;background:var(--pane);border-radius:18px;margin:24px 0 8px;overflow:hidden}
+#scale div{position:absolute;top:0;bottom:0}
+#scale .z{background:#3f6463}
+#scale .m{width:4px;margin-left:-2px;background:var(--voz)}
+#scale span{position:absolute;font-size:14px;white-space:nowrap;padding:0 8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+#recs{list-style:none;padding:0;margin:16px 0 0}
+#recs li{display:grid;grid-template-columns:190px minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+#recs small{display:block;color:var(--mute);font-size:14px}
+.pg h3.s{font-size:24px;margin-top:44px}
+@media(max-width:700px){#recs li{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-voz" hidden><div class="wrap pg">
+  <h2>Minha voz</h2>
+  <p id="vt"></p>
+  <div id="scale" role="img" aria-label="Sua voz na escala do grave ao agudo"></div>
+  <p class="mute" style="font-size:15px">Em geral, a voz falada de homens adultos fica entre 85 e 180 Hz, e a de mulheres adultas entre 165 e 255 Hz. Os exercícios se ajustam à sua medida.</p>
+  <div class="row"><button class="go" id="bmed">Medir minha voz</button></div>
+  <h3 class="s">Antes e depois</h3>
+  <p class="mute">Grave sempre o mesmo texto, uma vez por semana. Ouvir a primeira gravação ao lado da última mostra mais do que qualquer número.</p>
+  <div class="row"><button id="bref">Gravar o texto de comparação</button></div>
+  <ul id="recs"></ul>
+  <p class="mute" style="font-size:15px;margin-top:18px">As gravações ficam só neste navegador, neste aparelho. Se você limpar os dados do navegador, elas somem.</p>
+</div></section>
+
+<style>
+#kp{display:flex;flex-wrap:wrap;gap:16px 48px;margin-top:22px}
+#kp b{display:block;font:700 46px/1 Gabarito,sans-serif;color:var(--voz)}
+#days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;margin-top:24px;max-width:640px}
+#days i{aspect-ratio:1;border-radius:30%;background:var(--pane);display:grid;place-items:center;font:500 13px Figtree,sans-serif;color:var(--mute)}
+#days i.d{background:var(--alvo);color:#17302f;font-weight:600}
+#ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 48px;margin-top:40px}
+#ch h3{font-size:20px}
+#ch .b{display:flex;align-items:flex-end;gap:5px;height:130px;margin-top:12px;border-bottom:1px solid var(--line)}
+#ch .b div{flex:1;max-width:38px;background:#a98aae;border-radius:5px 5px 0 0;position:relative}
+#ch .b div:last-child{background:var(--voz)}
+#ch .b span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:13px;font-variant-numeric:tabular-nums}
+#ch .e{display:grid;place-items:center;height:130px;margin-top:12px;background:var(--pane);border-radius:14px;color:var(--mute);font-size:15px;padding:16px;text-align:center}
+@media(max-width:700px){#ch{grid-template-columns:minmax(0,1fr)}#days{grid-template-columns:repeat(7,minmax(0,1fr));max-width:340px}}
+</style>
+<section id="v-prog" hidden><div class="wrap pg">
+  <h2>Progresso</h2>
+  <style>
+  #pl{background:var(--pane);border-radius:18px;padding:20px;margin-top:20px}
+  #pl h3{font-size:22px}#pl p{margin-top:6px;max-width:64ch}
+  #pd{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px;margin:16px 0 6px;max-width:640px}
+  #pd i{aspect-ratio:1;border-radius:30%;display:grid;place-items:center;font:500 13px Figtree,sans-serif;background:var(--bg);color:var(--mute)}
+  #pd i.d{background:var(--alvo);color:#17302f;font-weight:600}#pd i.h{box-shadow:0 0 0 2px var(--voz)}#pd i.r{border-bottom:4px solid var(--voz)}
+  @media(max-width:600px){#pd{grid-template-columns:repeat(10,minmax(0,1fr))}}
+  </style>
+  <div id="pl"></div>
+  <div id="kp"></div>
+  <div id="days" aria-label="Últimos 28 dias"></div>
+  <div id="ch"></div>
+  <div class="row" style="margin-top:44px"><button id="wipe">Apagar progresso e gravações</button><button id="wipe2" hidden>Confirmar: apagar tudo</button></div>
+</div></section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+const med=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y);return s[s.length>>1]};
+const pct=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor((s.length-1)*p)]};
+const sd=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const num=(x,c=0)=>x.toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c});
+
+/* ---------- dados salvos ---------- */
+const KEY='voz-firme-1';
+let S={base:0,low:0,len:10,days:{},log:[],seen:{},vid:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const base=()=>S.base||120;                                   // altura da fala, em Hz
+const low=()=>S.low||base()*2**(-5/12);                       // nota mais grave confortável
+const semi=f=>12*Math.log2(f/base());                         // semitons em relação à fala
+const hz=s=>base()*2**(s/12);
+const zone=()=>[Math.max(-3,Math.min(-1.5,semi(low())+2)),.7];  // faixa da voz encorpada
+const NT=['Dó','Dó#','Ré','Ré#','Mi','Fá','Fá#','Sol','Sol#','Lá','Lá#','Si'];
+const note=f=>{const m=Math.round(69+12*Math.log2(f/440));return NT[((m%12)+12)%12]+' '+(Math.floor(m/12)-1)};
+
+const DB=new Promise(r=>{try{const q=indexedDB.open('voz-firme',1);q.onupgradeneeded=()=>q.result.createObjectStore('recs',{keyPath:'id'});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+const recs=async(mode,fn)=>{const d=await DB;if(!d)return null;return new Promise(r=>{const q=fn(d.transaction('recs',mode).objectStore('recs'));q.onsuccess=()=>r(q.result===undefined?true:q.result);q.onerror=()=>r(null)})};
+
+/* ---------- exercícios ----------
+ tipos: path (seguir o desenho), hold (sustentar), say (frases), clear (clareza), read (leitura), free (livre)
+ segmento de path: [rótulo, início, fim, segundos]; em sopro, 0 = vazio e 1 = cheio */
+const G=[
+ ['soltar','Soltar o corpo','Tensão no pescoço e na mandíbula aperta a voz. Comece sempre por aqui.'],
+ ['ar','Respiração','Com ar de sobra, a voz não treme nem some no fim da frase.'],
+ ['canto','Aquecimento do canto','Exercícios que cantores usam para soltar e firmar a voz. Aqui servem para a fala: ninguém vai ouvir você cantar.'],
+ ['corpo','Voz encorpada','Achar a altura natural, vibrar no peito e terminar as frases com firmeza.'],
+ ['dic','Dicção','Abrir a boca, pronunciar o fim das palavras e vencer os sons difíceis.'],
+ ['ler','Leitura e fala solta','Juntar tudo em textos de verdade: ritmo, pausas e entonação.']];
+const X={
+ soltar:{g:'soltar',n:'Ombros, pescoço e mandíbula',t:'path',u:'ar',nomic:1,c:1,h:'Siga as instruções na tela, sem pressa. Não é alongamento forte, é só soltar.',
+  p:[['Gire os ombros para trás, devagar',.5,.5,12],['Leve a orelha direita até o ombro direito',.5,.5,9],['Agora o lado esquerdo',.5,.5,9],['Massageie a mandíbula, perto das orelhas, com a boca entreaberta',.5,.5,14],['Passe a língua por fora dos dentes, em círculo',.5,.5,10]]},
+ bocejo:{g:'soltar',n:'Bocejo com suspiro',t:'path',c:6,h:'Finja um bocejo, sinta a garganta abrir e solte um “aaah” escorregando do agudo para o grave, sem força nenhuma.',p:[['Boceje e puxe o ar',null,null,3],['aaah',7,-3,3],['descanse',null,null,1]],tip:'A garganta aberta do bocejo é a mesma que deixa a fala redonda. Tente guardar essa sensação.'},
+ lingua:{g:'soltar',n:'Língua solta',t:'path',u:'ar',nomic:1,c:1,fig:'corpo',fi:[4,6,5,7],h:'Acompanhe o boneco: gire, estale e estique a língua. Se cansar, descanse uns segundos.',p:[['Gire a língua por fora dos dentes, com a boca fechada',.5,.5,10],['Agora gire para o outro lado',.5,.5,10],['Estale a língua no céu da boca, como trote de cavalo',.5,.5,10],['Ponta da língua: para cima, para baixo e para os lados',.5,.5,12]]},
+ mastiga:{g:'soltar',n:'Massagem e mastigação',t:'path',u:'ar',nomic:1,c:1,fig:'corpo',fi:[3,0,8],h:'Massageie o rosto e o pescoço, depois finja mastigar um chiclete enorme, bem exagerado.',p:[['Massageie as bochechas e a mandíbula, em círculos',.5,.5,15],['Solte os ombros e massageie a nuca',.5,.5,12],['Finja mastigar um chiclete enorme',.5,.5,20]]},
+ calma:{g:'ar',n:'Sete respirações para acalmar',t:'path',u:'ar',nomic:1,c:7,h:'Para usar antes de gravar, atender ou falar com alguém importante. Puxe pelo nariz e solte devagar pela boca, sete vezes.',p:[['Puxe o ar pelo nariz',0,1,4],['Solte pela boca, bem devagar',1,0,6]]},
+ barriga:{g:'ar',n:'Respirar pela barriga',t:'path',u:'ar',nomic:1,c:5,h:'Mão na barriga. Ela cresce quando o ar entra e murcha quando sai. Os ombros ficam parados.',p:[['Puxe o ar pelo nariz',0,1,4],['Segure sem apertar',1,1,2],['Solte pela boca, devagar',1,0,6]]},
+ sss:{g:'ar',n:'“Sss” comprido',t:'hold',k:'som',secs:50,l:'sss…',h:'Encha a barriga de ar e solte num “sss” fino e igual, o máximo que der sem sufocar. Respire e repita até o tempo acabar.',tip:'Mais importante que o tempo é o som sair igual do começo ao fim, sem falhar.'},
+ folego:{g:'ar',n:'Contar num fôlego só',t:'hold',k:'fala',secs:50,l:'um, dois, três, quatro…',h:'Puxe o ar e conte em voz alta, no ritmo de conversa, até onde for confortável. Respire e tente de novo.',tip:'Se a voz ficou apertada no fim, você passou do ponto. Pare um número antes.'},
+ sustenta:{g:'ar',n:'Vogais até o ar acabar',t:'hold',k:'nota',secs:75,l:'ááá…',seq:['ááá…','ééé…','iii…','óóó…','uuu…'],h:'Puxe o ar e segure cada vogal no seu tom de fala até o ar ficar curto. Respire e passe para a próxima.',tip:'As vogais costumam durar diferente. A mais curta é a que pede mais treino de ar.'},
+ labios:{g:'canto',n:'Vibração de lábios',t:'path',c:5,h:'Faça “brrr” com os lábios soltos, como quem imita um motor, subindo e descendo com o desenho. Se os lábios travarem, apoie as bochechas com os dedos.',p:[['ar',null,null,2],['brrr, subindo',0,7,3],['brrr, descendo',7,-1,3]],tip:'Esse é um dos aquecimentos mais leves que existem: o ar trabalha e a garganta descansa.'},
+ trrr:{g:'canto',n:'Vibração de língua',t:'path',c:5,h:'Faça “trrr” com a ponta da língua tremendo atrás dos dentes, subindo e descendo com o desenho. Não sai? Use a vibração de lábios, o efeito é parecido.',p:[['ar',null,null,2],['trrr, subindo',0,5,3],['trrr, descendo',5,-2,3]],tip:'Nem todo mundo consegue esse som no começo. A vibração de lábios faz um trabalho parecido.'},
+ canudo:{g:'canto',n:'Voz no canudo',t:'path',c:5,h:'Faça “uuu” soprando pelo canudo, com a mão na frente da ponta para sentir o ar sair sempre igual.',p:[['ar',null,null,2.5],['uuu',0,0,4],['uuu',0,5,2.5],['uuu',5,-1,2.5]],tip:'O microfone quase não ouve a voz dentro do canudo. Guie-se pelo sopro na mão, que deve ser constante.'},
+ vvv:{g:'canto',n:'“Zzz” e “vvv” vibrando',t:'hold',k:'nota',secs:50,l:'zzz…',h:'Faça “zzz” como uma abelha, na altura da sua fala. Na próxima respiração, troque por “vvv”. Vá alternando.',tip:'O ar e a voz trabalham juntos aqui. Se só sai chiado, falta voz; se arranha, falta ar.'},
+ mmm:{g:'canto',n:'“Mmm” no rosto',t:'hold',k:'nota',secs:50,l:'mmm…',h:'Boca fechada, dentes separados. Faça “mmm” na altura da sua fala e procure a vibração nos lábios e no nariz. Respire e repita.',tip:'Se você sentiu coceirinha nos lábios, achou a ressonância. É ela que faz a voz chegar longe sem gritar.'},
+ sirene:{g:'canto',n:'Sirene no “u”',t:'path',c:4,h:'Um “uuu” bem suave que sobe e desce sem degraus, como uma sirene distante. Volume baixo o tempo todo.',p:[['ar',null,null,2],['uuu',-2,9,4],['uuu',9,-2,4]]},
+ triangulo:{g:'canto',n:'Triângulo do “u”',t:'path',c:1,h:'Três partes: um “u” reto, um que sobe e um que desce até a base. A cada triângulo, o topo fica mais alto. Respire nos intervalos.',p:[4,7,9].flatMap(a=>[['ar',null,null,1.8],['uuu reto',0,0,3],['ar',null,null,1.5],['uuu sobe',0,a,2.5],['ar',null,null,1.5],['uuu desce',a,0,2.5]]),tip:'Se o som quebrar na subida, o topo está alto demais para hoje. Fique nos dois primeiros triângulos.'},
+ cinco:{g:'canto',n:'Cinco notas descendo',t:'path',h:'Ouça o exemplo e repita “mó” em cada nota, descendo. A cada volta começa um pouco mais grave. Chegou no limite? Pare antes, sem empurrar.',
+  pf:()=>{const k=[2,1,0,-1,-2].filter(x=>x>=semi(low())+.5);return (k.length?k:[0]).flatMap(o=>[['ar',null,null,1.8],...[7,5,4,2,0].map((n,i)=>['mó',n+o,n+o,i==4?1.6:.8])])},tip:'Afinação perfeita não é a meta. O que vale é a nota grave sair tão solta quanto a primeira.'},
+ vogais:{g:'canto',n:'Vogais ligadas numa nota só',t:'path',c:5,h:'Uma nota só, um fôlego só: mi, mé, má, mó, mu. A boca muda de forma, mas o volume e a altura ficam iguais.',p:[['ar',null,null,2],['mi',0,0,1.2],['mé',0,0,1.2],['má',0,0,1.2],['mó',0,0,1.2],['mu',0,0,1.6]]},
+ humhum:{g:'corpo',n:'A sua altura natural',t:'say',h:'Diga “hum-hum” como quem concorda com alguém. Essa é a altura em que sua voz sai sem esforço. Diga a palavra logo depois, na mesma altura.',p:['Hum-hum… um.','Hum-hum… dois.','Hum-hum… sim.','Hum-hum… claro.','Hum-hum… pode ser.','Hum-hum… bom dia.','Hum-hum… vamos lá.']},
+ palavra:{g:'corpo',n:'Do “mmm” para a palavra',t:'say',h:'Comece no “mmm” vibrando e abra a palavra sem perder a vibração. Coloque a mão no peito: ela deve sentir a voz.',p:['Mmm… muito bom.','Mmm… minha manhã.','Mmm… mais uma vez.','Mmm… no meu momento.','Mmm… uma mesa enorme.','Mmm… amanhã de manhã.','Mmm… melhor assim.']},
+ espaguete:{g:'corpo',n:'Espaguete e “hô”',t:'say',h:'Puxe o ar como quem suga um fio de macarrão, engula a saliva e fale “hô” logo em seguida. A voz sai mais grave sem empurrar. Vá no seu ritmo.',p:['Hô, hô, hô.','Hô… um, dois, três.','Hô… quatro, cinco, seis.','Hô… bom dia.','Hô… tudo certo por aqui.','Hô… pode falar.']},
+ volume:{g:'corpo',n:'Volume sem subir o tom',t:'say',h:'A mesma frase em três volumes. O desafio é ficar mais forte sem a voz ficar mais fina.',p:['Baixinho: Pode entrar, fique à vontade.','Normal: Pode entrar, fique à vontade.','Forte: Pode entrar, fique à vontade.','Baixinho: A reunião vai começar agora.','Normal: A reunião vai começar agora.','Forte: A reunião vai começar agora.']},
+ oral:{g:'corpo',n:'Tirar a voz do nariz',t:'say',h:'Estas frases não têm nenhum som nasal. Diga cada uma tapando o nariz com os dedos: se a voz não mudar, ela está saindo pela boca, como deve.',p:['A Laura levou o café.','O gato preto subiu a escada.','Hoje eu cheguei cedo.','Ele já saiu de casa.','Aqui está tudo certo.','Eu fui à loja de roupa.','Você pode falar agora.']},
+ finais:{g:'corpo',n:'Final de frase firme',t:'say',fim:1,h:'Fale como quem tem certeza. A última palavra desce de tom, mas continua audível. Respire entre as frases.',p:['Eu já resolvi isso.','A reunião começa às nove.','Esse é o melhor caminho.','Pode deixar comigo.','Vou explicar passo a passo.','O resultado saiu hoje.','Obrigado pela atenção.']},
+ tresfins:{g:'corpo',n:'Três finais de frase',t:'say',dir:'urdurdurd',h:'A mesma frase termina de três jeitos. Para cima vira pergunta, reto parece que vem mais coisa, para baixo encerra o assunto.',p:['O pedido chegou','A conta está paga','Você resolve isso'].flatMap(f=>['Para cima: '+f+'?','Reto: '+f+'…','Para baixo: '+f+'.'])},
+ longe:{g:'corpo',n:'Chegar longe sem gritar',t:'say',h:'Imagine a pessoa cada vez mais longe. Para alcançar, use mais ar e abra mais a boca. A garganta não aperta e a voz não fica mais aguda.',p:['Perto: oi, tudo bem?','Perto: senta aqui um pouco.','Do outro lado da mesa: me passa a água?','Do outro lado da sala: o café está pronto!','Do outro lado da sala: alguém viu minha chave?','Do outro lado da rua: espera um pouco!']},
+ boca:{g:'dic',n:'Boca grande',t:'path',u:'ar',nomic:1,c:3,h:'Exagere cada vogal como numa careta. Com a boca preguiçosa, as vogais ficam todas parecidas.',p:[['Á: queixo lá embaixo',.5,.5,3],['É: aberto, dentes à mostra',.5,.5,3],['Ê: mais fechado',.5,.5,3],['I: sorriso largo',.5,.5,3],['Ó: boca redonda e aberta',.5,.5,3],['Ô: redonda e menor',.5,.5,3],['U: bico',.5,.5,3]]},
+ sorriso:{g:'dic',n:'Voz com sorriso',t:'say',h:'Diga a frase com a boca parada e depois com os lábios esticados num meio sorriso. O som fica mais claro e mais simpático.',p:['Sem sorriso: Bom dia, posso ajudar?','Com sorriso: Bom dia, posso ajudar?','Sem sorriso: Um, dois, três, quatro, cinco.','Com sorriso: Um, dois, três, quatro, cinco.','Sem sorriso: Obrigado por esperar.','Com sorriso: Obrigado por esperar.'],tip:'Ouça de olhos fechados. Dá para adivinhar em qual você estava sorrindo?'},
+ caneta:{g:'dic',n:'Falar com o dedo entre os dentes',t:'say',h:'Primeiro com um ou dois dedos limpos entre os dentes, sem morder. Depois a mesma frase sem nada. A diferença aparece na hora.',p:['Com o dedo: Janeiro, fevereiro, março, abril.','Sem o dedo: Janeiro, fevereiro, março, abril.','Com o dedo: A minha dicção melhora a cada dia.','Sem o dedo: A minha dicção melhora a cada dia.','Com o dedo: Um, dois, três, quatro, cinco, seis.','Sem o dedo: Um, dois, três, quatro, cinco, seis.'],tip:'Na gravação, compare a frase com o dedo e a frase sem ele. A segunda deve sair mais aberta e mais clara.'},
+ mudo:{g:'dic',n:'Falar sem som',t:'path',u:'ar',nomic:1,c:1,fig:'corpo',fi:[8],h:'Primeiro mexa a boca sem voz, com exagero, como quem fala através de um vidro. Depois diga a mesma frase com voz.',p:['Bom dia, tudo bem com você?','Preciso falar com o responsável.','A entrega chega na quarta-feira.','Obrigado por esperar um pouquinho.','Pode repetir o número, por favor?'].flatMap(f=>[['Sem som: '+f,.5,.5,5],['Com voz: '+f,.5,.5,5]])},
+ pataka:{g:'dic',n:'Pá-tá-ká',t:'say',h:'Repita cada linha quatro vezes, começando devagar e acelerando só enquanto todas as sílabas saírem separadas.',p:['pá-tá-ká','bá-dá-gá','fá-sá-xá','vá-zá-já','lá-nhá-lhá','prá-trá-krá','blá-flá-glá']},
+ finalpal:{g:'dic',n:'Finais que somem',t:'clear',h:'Na pressa, “falando” vira “falano” e o S e o R finais desaparecem. Aqui, pronuncie até a última letra.',p:['Estou falando, fazendo e terminando ao mesmo tempo.','Os meninos compraram dois pastéis e três sucos gelados.','Quero saber, entender e responder sem correr.','Eles estavam esperando e nós estávamos chegando.','As pessoas mais calmas explicam as coisas melhor.','Vou mandar, depois vou ligar para confirmar.']},
+ rl:{g:'dic',n:'Encontros com R e L',t:'clear',h:'PR, TR, BR, PL, CL, FL: a língua precisa bater nas duas letras. Comece bem devagar.',p:['O próximo problema precisa de uma proposta prática.','Comprei um prato branco e três blusas floridas.','A professora explicou claramente o plano completo.','O trem atrasou e o trânsito travou a travessia.','Cláudia plantou flores no gramado em frente ao prédio.','O frio de abril quebrou a grade do refrigerador.']},
+ sz:{g:'dic',n:'S, Z, X e J',t:'clear',h:'Sons de sopro. O S é fino, o X é cheio, e Z e J vibram na garganta. Sinta a diferença entre eles.',p:['Casa suja, chão sujo.','O sábio soube saber que o sabiá sabia assobiar.','A Zezé trouxe dezesseis xícaras de chá gelado.','Hoje o José já chegou cedo com o seu casaco azul.','Seis cigarras cantam sem cessar na sexta-feira.','O chefe achou a chave no chão da chácara.']},
+ nasal:{g:'dic',n:'ÃO, NH e LH',t:'clear',h:'Sons bem brasileiros que se perdem na pressa. No ÃO, a boca abre e depois fecha. No NH e no LH, o meio da língua encosta no céu da boca.',p:['O capitão e o irmão estão na reunião.','Minha vizinha ganhou uma galinha vermelha.','O filho do Guilherme escolheu o melhor trabalho.','As instruções dos aviões são simples.','Amanhã de manhã a campanha começa na montanha.','A velhinha espalhou milho no telhado.']},
+ longas:{g:'dic',n:'Palavras compridas',t:'clear',h:'Divida em pedaços, diga cada pedaço e só depois junte tudo. Nenhuma sílaba pode sumir.',p:['A disponibilidade do equipamento foi confirmada.','O otorrinolaringologista atendeu o paciente.','A responsabilidade é compartilhada.','Infelizmente, houve uma irregularidade no cadastro.','O desenvolvimento tecnológico surpreendeu a comunidade.','A rua de paralelepípedo estava escorregadia.']},
+ trava:{g:'dic',n:'Trava-línguas clássicos',t:'clear',h:'Primeiro devagar e exagerando. Só acelere quando sair limpo duas vezes seguidas.',p:['O rato roeu a roupa do rei de Roma.','Três pratos de trigo para três tigres tristes.','O peito do pé de Pedro é preto.','A aranha arranha a rã. A rã arranha a aranha.','O tempo perguntou ao tempo quanto tempo o tempo tem.','Quem com ferro fere, com ferro será ferido.']},
+ narra:{g:'ler',n:'Narração de vídeo',t:'read',h:'Leia como quem conta algo interessante a uma pessoa só. Cada barra é uma pausa: respire nela.',p:[
+  'Todo dia, sem perceber, você repete os mesmos caminhos. / A mesma rua, a mesma cadeira, a mesma desculpa. / O cérebro gosta disso, porque repetir gasta menos energia. / Mas existe um preço. / Quando tudo fica automático, os dias começam a se parecer. / E, quando os dias se parecem, a vida parece passar mais rápido. / Talvez você não precise de mais tempo. / Talvez precise prestar mais atenção no tempo que já tem.',
+  'Imagine uma cidade em que ninguém pode mentir. / Parece um sonho, / até a primeira pergunta difícil. / O vizinho quer saber se você gosta dele. / O chefe pergunta se você trabalhou ontem. / De repente, o silêncio vira a coisa mais valiosa do lugar. / A verdade continua importante. / Só que agora as pessoas descobrem que o jeito de dizer / importa tanto quanto o que é dito.',
+  'O mar cobre a maior parte do planeta, / e quase todo ele continua escuro. / Lá embaixo, a luz do sol não chega. / Alguns animais resolveram isso de um jeito simples: / produzem a própria luz. / Um brilho pequeno, no meio do nada, / serve para atrair comida, assustar inimigos ou encontrar um par. / No escuro, aparecer é uma escolha / e também um risco.']},
+ atende:{g:'ler',n:'Atendimento ao cliente',t:'read',h:'Voz calma, sorriso leve e uma informação por vez. O sorriso muda o som da voz, mesmo por telefone.',p:[
+  'Bom dia! Meu nome é Rafael, e eu vou cuidar do seu atendimento. / Entendi que a sua internet está caindo desde ontem, certo? / Vamos resolver isso juntos. / Primeiro, confira se as luzes do aparelho estão acesas. / Depois, desligue da tomada, / conte até trinta / e ligue novamente. / Eu espero na linha enquanto o sinal volta.',
+  'Boa tarde! Obrigado por aguardar. / Encontrei aqui o seu pedido. / A visita do técnico ficou marcada para quinta-feira, / entre oito da manhã e meio-dia. / É importante que alguém maior de idade esteja em casa. / Se precisar mudar o horário, é só falar com a gente até a véspera. / Ficou alguma dúvida / ou posso ajudar em mais alguma coisa?']},
+ conto:{g:'ler',n:'História com emoção',t:'read',h:'Aqui pode variar mais: suba, desça, acelere e segure o suspense. Voz agradável também é voz que se mexe.',p:[
+  'A porta rangeu. / Marina parou no corredor, com a lanterna apagada na mão. / “Tem alguém aí?” / Nada. / Só o relógio da sala, batendo devagar. / Ela deu um passo. / Depois outro. / Foi quando ouviu, bem atrás dela, um barulho de unhas no chão. / Virou de uma vez, com o coração na boca, / e deu de cara com o cachorro, / abanando o rabo, / com o chinelo dela na boca.',
+  'Meu avô dizia que consertar rádio era questão de paciência. / Ele abria a tampa, olhava, olhava de novo / e não mexia em nada. / “O senhor não vai arrumar?”, eu perguntava. / “Estou arrumando”, ele respondia. / Levei anos para entender. / Primeiro a gente escuta o problema. / Só depois encosta a mão.']},
+ enfase:{g:'ler',n:'Mudar a palavra forte',t:'say',nohear:1,h:'A mesma frase muda de sentido conforme a palavra que ganha força. Destaque a que está em maiúsculas. O que está entre parênteses é só a explicação, não leia.',p:['EU não pedi esse café. (foi outra pessoa)','Eu NÃO pedi esse café. (de jeito nenhum)','Eu não PEDI esse café. (só comentei)','Eu não pedi ESSE café. (era outro)','Eu não pedi esse CAFÉ. (pedi um chá)'],tip:'Ouça sem olhar para a tela. Se dá para adivinhar a palavra forte de cada frase, funcionou.'},
+ estilos:{g:'ler',n:'Uma frase, quatro jeitos',t:'say',est:1,h:'O mesmo texto muda com a intenção. Professor é calmo e claro, propaganda é animada, suspense é grave e lento, conversa é solta.',p:['Cinco minutos por dia mudam a sua voz.','Naquela manhã, tudo mudou.'].flatMap(f=>['Como professor: ','Como propaganda: ','Como suspense: ','Como conversa: '].map(a=>a+f))},
+ improv:{g:'ler',n:'Fala livre de um minuto',t:'read',livre:1,h:'Fale por cerca de um minuto sobre o tema, sem ler nada. Quando faltar palavra, faça silêncio no lugar do “éé”. Toque em “Terminei” ao acabar.',p:['Explique para uma criança como funciona a internet.','Conte o melhor dia que você teve neste ano.','Convença alguém a assistir ao seu filme favorito.','Ensine a fazer uma comida que você sabe preparar.','Descreva o lugar onde você cresceu para quem nunca foi lá.','Defenda uma opinião sua que quase ninguém concorda.']},
+ esfria:{g:'canto',n:'Esfriar a voz',t:'path',c:4,h:'Para terminar, um “mmm” baixinho que escorrega para o grave. Como quem achou a comida gostosa.',p:[['ar',null,null,2.5],['mmm',4,-2,4.5]]},
+ medir:{g:'',n:'Medir a sua fala',t:'read',h:'Leia o texto no seu tom de conversa, sem caprichar. O programa descobre a altura natural da sua voz e ajusta os outros exercícios a ela.',p:['Hoje acordei cedo, tomei café e olhei pela janela. / A rua ainda estava vazia. / Gosto desse horário, porque dá para pensar com calma / antes de o dia começar de verdade.']},
+ grave:{g:'',n:'A sua nota grave confortável',t:'free',secs:15,l:'mmm… descendo devagar',h:'Faça “mmm” e desça aos poucos até a nota mais grave que ainda sai fácil. Quando a voz começar a estalar ou sumir, passou do ponto.'},
+ ref:{g:'',n:'Texto de comparação',t:'read',h:'O mesmo texto toda vez. Leia do seu jeito de hoje. A gravação é guardada em “Minha voz”.',p:['A minha voz é a primeira coisa que muita gente conhece de mim. / Por isso, quero que ela chegue clara, / sem pressa e sem esforço. / Três pratos de trigo, / dois copos de água / e um pouco de paciência. / Se você entendeu cada palavra até aqui, / o treino está funcionando.']}
+};
+/* para que serve, passos, sinal de que deu certo, erro comum, busca no YouTube */
+const T={
+ soltar:['Tira a tensão que aperta a voz antes mesmo de você abrir a boca.',['Sente ou fique em pé, com as costas retas e os braços soltos.','Faça cada movimento junto com o boneco da tela.','Respire normalmente, sem prender o ar.'],'O rosto e os ombros parecem mais pesados e soltos.','Puxar o pescoço com força. Só deixe a cabeça cair para o lado.','aquecimento vocal relaxamento pescoço ombros mandíbula'],
+ lingua:['Solta a língua, que é quem mais trabalha na dicção.',['Feche a boca e passe a língua na frente dos dentes, como se escovasse, fazendo a volta completa.','Troque o lado quando a tela pedir.','Estale a língua no céu da boca, com som de trote de cavalo.','Abra a boca e aponte a língua para cima, para baixo e para os lados, dez vezes cada.'],'A língua fica um pouco cansada, sem doer.','Mexer o queixo junto. Segure o queixo com a mão: só a língua se move.','exercícios de língua para dicção fonoaudióloga'],
+ folego:['Junta respiração e fala, como numa frase comprida de verdade.',['Puxe o ar com a barriga.','Conte em voz alta: um, dois, três… sem correr e sem parar.','Pare quando começar a apertar, não quando o ar acabar.','Respire com calma e repita.'],'O último número sai com a mesma voz do primeiro.','Correr para contar mais.','coordenação respiração e fala exercício contar números'],
+ trrr:['Aquece a voz e solta a ponta da língua ao mesmo tempo.',['Encoste a ponta da língua de leve atrás dos dentes de cima.','Sopre com firmeza até ela tremer: “trrr”, como telefone antigo.','Coloque voz no som.','Suba e desça junto com o desenho.'],'A língua treme sozinha, só com o ar.','Endurecer a língua. Ela precisa ficar mole na ponta.','vibração de língua como aprender'],
+ canudo:['Faz a voz trabalhar com menos impacto, por isso é tão usado por cantores e fonoaudiólogos.',['Use um canudo mais grosso, daqueles de milk-shake. Não precisa de água.','Feche os lábios em volta e faça “uuu” ou “vvv” soprando por dentro dele.','Ponha a mão na frente da ponta. O ar tem que sair o tempo todo, sem falhar.','Segure uma nota e depois vá do grave ao agudo, como uma sirene pequena.'],'A mão sente um sopro constante.','Fazer com muita força ou muito volume. Se o ar falhar, recomece mais leve.','exercício com canudo voz como fazer'],
+ vvv:['Equilibra ar e voz, para o som não sair nem soprado nem apertado.',['Faça “sss” e, sem parar, ligue a voz: vira “zzz”.','Sinta a vibração na ponta da língua.','Segure enquanto for confortável e respire.','Na vez seguinte, encoste os dentes de cima no lábio de baixo e faça “vvv”.'],'Dá para sentir cócegas na língua ou no lábio.','Fazer só chiado, sem voz na garganta.','técnica dos sons fricativos voz'],
+ oral:['Deixa a voz mais limpa, sem aquele som fanho.',['Abra bem a boca e boceje uma vez, para levantar o céu da boca.','Diga a frase normalmente.','Tape o nariz com os dedos e diga de novo.','Compare: se mudou ou travou, tinha ar indo para o nariz. Repita abrindo mais a boca.'],'A frase soa igual com o nariz tapado ou livre.','Falar com a boca quase fechada.','voz anasalada exercício como corrigir'],
+ caneta:['Cria um obstáculo, e a boca aprende a se mexer mais.',['Lave as mãos e coloque um ou dois dedos entre os dentes. Pode ser uma caneta limpa, mas com o dedo você percebe se morder.','Fale cada letra, mesmo saindo estranho.','Tire o dedo e repita a mesma frase.','Faça só isso por dia, um ou dois minutos bastam.'],'Sem o dedo, a boca parece solta e a frase sai mais clara.','Morder forte. Se você tem dor ou estalo na mandíbula, pule este exercício.','exercício caneta entre os dentes dicção'],
+ mudo:['Obriga a boca a fazer todo o trabalho, sem a voz para disfarçar.',['Leia a frase na tela.','Mexa a boca com exagero, sem soltar som nenhum e sem sussurrar.','Na etapa “Com voz”, diga a frase mantendo a mesma abertura.'],'Alguém olhando conseguiria ler os seus lábios.','Sussurrar. Aqui é sem som mesmo.','exercício articular sem som dicção'],
+ nasal:['Deixa claros os sons que mais confundem quem ouve.',['ÃO: abra a boca no “ã” e termine com os lábios redondos. Diga: pão, mão, então.','NH: encoste o meio da língua no céu da boca. Diga: manhã, vinho, ganhar.','LH: mesma posição, com o ar saindo pelos lados. Diga: filho, olho, trabalho.','Toque em “Falar” e diga a frase devagar.'],'“Filho” não vira “fio” e “velhinha” não vira “veínha”.','Engolir o LH quando a frase acelera.','pronúncia NH LH ão exercício dicção adulto'],
+ longas:['Acaba com o tropeço nas palavras grandes.',['Ache a palavra mais comprida da frase.','Divida em pedaços: res-pon-sa-bi-li-da-de.','Diga de trás para a frente, juntando: dade, lidade, bilidade, responsabilidade.','Toque em “Falar” e diga a frase inteira.'],'A palavra sai inteira sem você precisar acelerar.','Passar correndo para se livrar dela.','dicção palavras difíceis de falar treino'],
+ enfase:['Faz as pessoas perceberem o que é importante no que você diz.',['Leia a explicação entre parênteses e entenda o sentido.','Diga a frase e, na palavra em maiúsculas, fale um pouco mais devagar e mais forte.','Espere a próxima frase e mude a palavra forte.'],'Cada versão parece uma resposta diferente.','Dar a mesma força a todas as palavras.','ênfase na fala exercício oratória entonação'],
+ improv:['Leva o treino para a conversa real, que é onde ele precisa aparecer.',['Leia o tema e pense por dez segundos: começo, meio e fim.','Toque em “Começar” e fale como se contasse a um amigo.','Sem palavra na ponta da língua? Fique em silêncio e respire.','Termine com uma frase que desce e toque em “Terminei”.'],'Na gravação há pausas no lugar de “éé” e “tipo”.','Tentar falar bonito. Fale simples.','como falar de improviso exercício oratória'],
+ mastiga:['Solta o rosto travado, que é uma das causas da fala embolada.',['Com a ponta dos dedos, faça círculos nas bochechas e na mandíbula.','Passe para a nuca e os lados do pescoço, sem apertar a garganta.','Mastigue um chiclete imaginário bem grande, abrindo e torcendo a boca.'],'O rosto esquenta e a boca abre com mais facilidade.','Massagear a frente da garganta com força.','massagem facial articulação fala'],
+ calma:['Baixa a ansiedade, que aperta a garganta e acelera a fala.',['Sente-se e apoie os pés no chão.','Puxe o ar fundo pelo nariz.','Solte pela boca bem devagar, como quem sopra uma vela sem apagar.','Faça sete vezes.'],'Os ombros descem e a vontade de falar correndo passa.','Puxar o ar rápido demais. Se ficar tonto, pare e respire normal.','respiração para acalmar antes de falar em público'],
+ sustenta:['Aumenta o fôlego e firma a voz em todas as vogais.',['Puxe o ar com a barriga.','Segure a vogal da tela no seu tom de conversa.','Pare quando o ar ficar curto, antes de a voz tremer.','Respire com calma. A tela mostra a próxima vogal.'],'O traço fica reto até o fim.','Espremer o restinho de ar.','vogais sustentadas exercício voz'],
+ triangulo:['Firma a passagem entre o grave e o agudo, sem degraus.',['Faça um “u” reto, no seu tom de fala.','Respire e suba devagar até o topo do desenho.','Respire e desça devagar de volta.','Acompanhe com a mão: ela sobe e desce junto com o som.'],'O “u” não treme, não falha e não muda de força.','Aumentar o volume para alcançar o topo.','triângulo ressonantal exercício voz'],
+ espaguete:['Ajuda a achar um tom mais grave sem empurrar a voz.',['Sugue um fio de espaguete imaginário e engula a saliva.','Logo em seguida, fale “hô”, solto, como uma risada de Papai Noel.','Continue a frase no mesmo lugar do “hô”.','Se a voz voltar ao normal, tudo bem. Repita na próxima frase.'],'A voz sai mais grave, sem aperto nem rouquidão.','Segurar a voz lá embaixo o dia inteiro. O efeito dura pouco, e forçar cansa. Faça uma vez por dia e pare se incomodar.','técnica do espaguete voz grave fonoaudióloga'],
+ volume:['Ensina a ser ouvido sem gritar nem afinar a voz.',['Diga a frase baixinho, mas com todas as letras.','Diga no volume normal.','Diga forte, com mais ar e mais boca aberta.','Nas três, tente ficar na mesma altura.'],'O traço engrossa no forte, mas quase não sobe.','Ir para o agudo para parecer mais alto.','controle de volume da voz exercício'],
+ tresfins:['Dá controle sobre a impressão que cada frase deixa.',['Para cima: termine mais agudo, como pergunta.','Reto: termine na mesma altura, como quem ainda vai continuar.','Para baixo: termine mais grave, como ponto final.','Espere a tela trocar de frase.'],'O fim do traço aponta para onde a tela pediu.','Fazer os três quase iguais. Exagere no começo.','entonação final de frase'],
+ sorriso:['Deixa a voz mais clara e mais agradável na hora.',['Diga a frase com o rosto neutro.','Estique um pouco os lábios, sem apertar, até aparecerem os dentes.','Repita a mesma frase assim.'],'A segunda versão soa mais brilhante e mais próxima.','Sorriso forçado, que endurece a mandíbula.','voz com sorriso atendimento'],
+ estilos:['Faz a sua narração combinar com cada tipo de vídeo.',['Professor: calmo, com pausas para a pessoa entender.','Propaganda: animado, subindo na palavra principal.','Suspense: grave, lento, com silêncio antes do fim.','Conversa: como se falasse com um amigo.'],'Quem ouve sem ver o texto consegue adivinhar o jeito.','Mudar só o volume. Mude também a velocidade e a altura.','estilos de locução narração exemplos'],
+ bocejo:['Abre a garganta e deixa a voz mais redonda.',['Abra a boca e finja um bocejo até ele quase vir de verdade.','Perceba a garganta larga, como se coubesse um ovo lá dentro.','Solte o ar com um “aaah” preguiçoso, que começa agudo e escorrega até o grave.','Descanse um segundo e repita.'],'O “aaah” sai leve, com um pouco de ar, como um suspiro de alívio.','Fazer o som alto. Este exercício é baixinho.','exercício bocejo suspiro voz'],
+ barriga:['Dá ar suficiente para terminar as frases sem a voz sumir.',['Coloque uma mão na barriga e a outra no peito.','Puxe o ar pelo nariz contando até quatro. A mão da barriga vai para a frente e a do peito quase não mexe.','Segure dois segundos, sem travar a garganta.','Solte pela boca contando até seis, como quem sopra um café quente.'],'Só a mão de baixo se mexe.','Levantar os ombros ao puxar o ar. Se não conseguir, treine deitado com um livro na barriga.','respiração diafragmática passo a passo voz'],
+ sss:['Ensina a soltar o ar aos poucos, sem gastar tudo no começo da frase.',['Puxe o ar com a barriga.','Faça o som de pneu esvaziando: “sssss”, fino e sem voz.','Mantenha a mesma força do começo ao fim.','Pare antes de ficar sufocado, respire e faça outro.'],'O som parece uma linha reta. Na tela, a faixa fica com a mesma grossura.','Soltar muito ar no começo e terminar falhando.','exercício do S prolongado controle do ar voz'],
+ labios:['Aquece a voz com pouquíssimo esforço.',['Feche a boca sem apertar e deixe os lábios moles.','Sopre até os lábios tremerem, como criança imitando carro: “brrr”.','Agora coloque voz junto com o sopro.','Suba e desça o som acompanhando o desenho.'],'Os lábios tremem sem parar e fazem cócegas no nariz.','Apertar os lábios. Se travar, empurre as bochechas de leve para cima com dois dedos.','vibração de lábios como fazer'],
+ mmm:['Leva a voz para o rosto. É a base da voz encorpada.',['Feche os lábios sem apertar e deixe os dentes de trás separados.','Faça “mmm” como quem provou uma comida boa, na altura em que você conversa.','Encoste os dedos no nariz e nos lábios e procure a vibração.','Segure enquanto for confortável, respire e repita.'],'Os lábios formigam e os dedos sentem o nariz vibrar.','Morder os dentes ou fazer força na garganta.','boca chiusa humming como fazer'],
+ sirene:['Deixa a voz passear do grave ao agudo sem quebrar.',['Faça bico, como para dar um beijo.','Solte um “uuu” baixinho no seu tom de fala.','Suba devagar, como uma sirene longe, e desça pelo mesmo caminho.'],'O som não dá saltos e o volume não aumenta no agudo.','Gritar para alcançar a parte alta. Se falhar, suba menos.','exercício sirene vocal como fazer'],
+ cinco:['Acostuma a voz a chegar no grave sem aperto.',['Toque em “Ouvir o exemplo” e só escute.','Repita com “mó”: são cinco notas, como quem desce cinco degraus.','Solte o queixo em cada “mó”.','Na volta seguinte tudo fica um pouco mais grave. Pare quando deixar de ser fácil.'],'A última nota sai tão solta quanto a primeira.','Empurrar o queixo para baixo para alcançar o grave.','vocalize cinco notas descendente voz masculina'],
+ vogais:['Treina a boca a trocar de vogal sem a voz mudar de força.',['Puxe o ar.','Numa nota só, diga tudo emendado: mi-mé-má-mó-mu.','Acompanhe a boca desenhada na tela: ela estica no “mi” e fecha no “mu”.'],'O traço na tela fica quase reto, sem degraus.','Parar o som entre uma sílaba e outra.','mi mé má mó mu exercício vocal'],
+ humhum:['Mostra em que altura a sua voz sai de graça.',['Imagine que alguém contou algo e você concorda: “hum-hum”.','Repare na altura desse som. Ela é a sua altura natural.','Sem pausa longa, diga a palavra na mesma altura.'],'A palavra parece continuação do “hum-hum”.','Fazer o “hum-hum” de um jeito e falar a palavra com outra voz.','encontrar tom de voz natural exercício fonoaudióloga'],
+ palavra:['Passa a vibração do “mmm” para a fala de verdade.',['Coloque a mão aberta no peito.','Faça “mmm” por um ou dois segundos, até sentir vibrar.','Abra a boca e emende a palavra: “mmm-muito bom”.','Espere um instante em silêncio e a próxima frase aparece sozinha.'],'A mão continua sentindo a voz durante a palavra inteira.','Forçar um vozeirão. O corpo da voz vem da vibração.','voz ressonante exercício mmm fala voz de peito'],
+ finais:['Faz você soar seguro do que está dizendo.',['Toque em “Ouvir a frase” e repare como o fim desce.','Puxe o ar e diga a frase de uma vez.','Na última palavra, desça o tom como quem põe um ponto final.','Mantenha o volume até a última sílaba.'],'Na tela, o fim do traço aponta para baixo.','Terminar subindo, como se fosse pergunta, ou engolir a última palavra.','entonação final de frase oratória'],
+ longe:['Aumenta o alcance da voz sem cansar.',['Escolha um ponto da sala e imagine a pessoa ali.','Puxe mais ar do que o normal.','Abra mais a boca e mande a voz até o ponto.','A cada frase, a pessoa está mais longe.'],'A voz fica mais forte, mas a garganta continua solta.','Subir para o agudo e gritar.','projeção de voz sem gritar exercício'],
+ boca:['Acorda os músculos do rosto que deixam cada vogal diferente.',['Fique de frente para um espelho ou para a câmera do celular.','Imite a boca desenhada na tela, com exagero.','Segure cada forma até ela mudar, dizendo a vogal em voz alta.'],'As bochechas cansam um pouco.','Fazer com vergonha, quase sem mexer a boca.','exercício articulação vogais exageradas dicção'],
+ pataka:['Dá agilidade à língua e aos lábios.',['Ouça a linha no botão “Ouvir a frase”.','Diga devagar, com uma batida para cada sílaba: pá, tá, ká.','Repita quatro vezes, um pouco mais rápido a cada volta.','Pare de acelerar quando as sílabas começarem a grudar.'],'Dá para contar cada sílaba na gravação.','Correr logo na primeira volta.','pa ta ka exercício fala dicção'],
+ finalpal:['Faz a última letra das palavras aparecer.',['Ouça a frase.','Leia devagar e segure um instante o fim de cada palavra: falan-DO, menino-S, sabe-R.','Toque em “Falar” e diga a frase.','Repita num ritmo normal, sem perder os finais.'],'Quase todas as palavras ficam azuis.','Falar no ritmo de conversa logo na primeira vez.','dicção não comer o final das palavras exercício'],
+ rl:['Separa as consoantes que costumam se atropelar.',['Travou em “trabalho”? Coloque uma vogal no meio e diga “ta-ra-ba-lho”.','Repita cada vez mais rápido, até a vogal sumir: tarabalho, tarabalho, trabalho.','Faça o mesmo com outras: “parato” vira prato, “quereme” vira creme, “faraco” vira fraco.','Agora toque em “Falar” e diga a frase devagar.'],'A ponta da língua bate atrás dos dentes de cima em cada R.','Trocar ou pular a segunda letra, como “poblema” ou “framengo”.','falar R em encontros consonantais exercício adulto'],
+ sz:['Limpa os sons que mais chiam no microfone.',['Faça “sss” e depois “zzz” com a mão na garganta. Só o Z vibra.','Faça “xxx” e depois “jjj”. Só o J vibra.','No S, os lábios ficam esticados. No X, eles vão para a frente.','Toque em “Falar” e diga a frase devagar.'],'Dá para ouvir a diferença entre “casa” e “caça”, “já” e “chá”.','Deixar a língua entre os dentes no S.','exercício dicção som S Z X J adulto fonoaudióloga'],
+ trava:['Junta tudo: língua, lábios, ar e atenção.',['Ouça o trava-língua.','Diga em câmera lenta, exagerando cada sílaba.','Toque em “Falar” e diga no ritmo do marcador.','Acertou duas vezes? Mude o ritmo para “Natural”.'],'Você consegue repetir sem tropeçar e sem prender o ar.','Querer fazer rápido. A velocidade vem depois da limpeza.','trava-língua para treinar a dicção'],
+ narra:['Transforma leitura em narração que prende.',['Leia o texto uma vez em silêncio para entender.','Escolha uma palavra importante em cada trecho.','Leia em voz alta, parando nas barras para respirar.','Na palavra escolhida, fale um pouco mais devagar.','Toque em “Terminei” assim que acabar.'],'Quem ouve não percebe que você está lendo.','Cantar o texto, com a mesma melodia em toda frase.','como narrar vídeos entonação pausas'],
+ atende:['Passa calma e segurança para quem está do outro lado.',['Sorria de leve antes da primeira palavra.','Fale uma informação por vez e pare na barra.','Números, horários e nomes: mais devagar.','Toque em “Terminei” assim que acabar.'],'A voz soa simpática mesmo sem ver o seu rosto.','Falar no automático, com a frase decorada e corrida.','tom de voz atendimento telefônico dicas'],
+ conto:['Solta a melodia da fala.',['Leia em silêncio e imagine a cena.','Suspense: mais baixo e mais devagar.','Surpresa: mais rápido e mais agudo.','Nas falas, mude um pouco a voz do personagem.'],'O traço na tela sobe e desce bastante.','Ter medo de exagerar. Aqui pode.','entonação ao contar histórias exercício voz'],
+ esfria:['Devolve a voz ao repouso depois do treino.',['Boca fechada e dentes separados.','Faça um “mmm” baixinho que escorrega do médio para o grave.','Deixe os ombros caírem junto com o som.'],'A voz termina leve e descansada.','Continuar treinando com a voz cansada.','desaquecimento vocal exercício']};
+for(const k in X)X[k].id=k;
+X.soltar.fig='corpo';X.boca.fig='boca';X.vogais.mini=X.cinco.mini=1;
+const mins=e=>{const s=e.t=='path'?segs(e).at(-1).e:e.secs?e.secs+3:e.livre?60:e.t=='say'?e.p.length*5:e.t=='clear'?120:40;return s<75?Math.round(s/5)*5+' s':num(s/60,s%60>8?1:0)+' min'};
+
+/* ---------- sessão ---------- */
+let Q=[],qi=0,done=new Set(),custom=false;
+const chk=()=>S.chk?.d==day()?S.chk.v:'';
+function plan(){
+  const d=Math.floor(Date.now()/864e5),r=a=>a[d%a.length],D=['trava','finalpal','rl','sz','nasal','longas'],d1=D[d%6],d2=D[(d+1)%6];
+  const P={5:['soltar','mmm','palavra',d1],
+   10:['soltar','barriga',r(['labios','trrr','vvv']),r(['cinco','vogais','triangulo','sirene']),r(['palavra','humhum','espaguete']),r(['finais','tresfins']),d1,r(['narra','estilos','atende','improv','conto'])],
+   15:['soltar',r(['bocejo','lingua','mastiga']),'barriga',r(['sss','folego','sustenta']),r(['labios','canudo','trrr']),r(['mmm','vvv']),r(['cinco','triangulo','vogais','sirene']),r(['humhum','espaguete']),r(['palavra','oral']),r(['tresfins','volume','finais','longe','enfase']),r(['boca','caneta','sorriso','pataka','mudo']),d1,d2,r(['estilos','narra','improv','conto','atende']),'esfria']};
+  const k=chk();if(k=='cansada')return['soltar','bocejo','labios','canudo','humhum','esfria'];if(k=='ruim')return['calma','barriga','lingua'];
+  return (S.base?[]:['medir','grave']).concat(P[S.len]||P[10]);
+}
+function setQ(q,c,t){Q=q;qi=0;done=new Set();custom=!!c;$('sidet').textContent=t||(c?(q.length>1?'Nesta medição':'Exercício avulso'):chk()=='cansada'?'Treino leve de hoje':chk()=='ruim'?'Descanso da voz':'Treino de hoje');load()}
+const CK='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#8ad0cb"/><path d="M5.5 10.5l3 3 6-7" fill="none" stroke="#17302f" stroke-width="2"/></svg>',RG='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="#8a6f90" stroke-width="2"/></svg>';
+const ASK={boa:'Voz boa hoje. Bom treino!',cansada:'Voz cansada: preparei um treino leve, só com exercícios que aliviam.',ruim:'Rouca ou doendo: hoje a voz descansa. Deixei só respiração e língua, sem som. Beba água e evite pigarrear.'};
+function ask(){
+  const k=chk(),P=S.plan,n=P?Math.round((new Date(day()+'T12:00')-new Date(P+'T12:00'))/864e5)+1:0,due=P&&recDue(n);
+  $('ask').innerHTML=(k?`<p class="mute">${ASK[k]} <button class="lk" data-c="">Mudar</button></p>`:`<p>Como está a sua voz hoje?</p><div><button data-c="boa">Boa</button><button data-c="cansada">Cansada</button><button data-c="ruim">Rouca ou doendo</button></div>`)+(due&&k!='ruim'?`<p style="margin-top:12px">Dia ${n} do plano: hora de gravar o texto de comparação.</p><div><button data-g="1">Gravar agora</button></div>`:'');
+}
+/* plano de 30 dias: grava nos dias 1, 8, 15, 22 e 30; cada gravação vale para a semana dela */
+const WK=[[1,7],[8,14],[15,21],[22,29],[30,36]],pday=d=>Math.round((new Date(d+'T12:00')-new Date(S.plan+'T12:00'))/864e5)+1;
+const recIn=w=>(S.refs||[]).some(d=>{const x=pday(d);return x>=w[0]&&x<=w[1]});
+const recDue=n=>{const w=WK.find(w=>n>=w[0]&&n<=w[1]);return w&&!recIn(w)};
+function side(){
+  ask();
+  $('steps').innerHTML=Q.map((k,i)=>`<li><button data-i="${i}" ${i==qi?'aria-current="step"':''}>${done.has(i)?CK:RG}<span>${esc(X[k].n)}</span><small>${mins(X[k])}</small></button></li>`).join('')+(custom?'<li><button id="back"><span>Voltar ao treino de hoje</span></button></li>':'');
+  document.querySelectorAll('#len button').forEach(b=>b.setAttribute('aria-pressed',!custom&&+b.dataset.l==S.len));
+}
+
+/* ---------- microfone ---------- */
+let ac,stream,an,buf,rawOK=false;
+const actx=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();return ac};
+const micOn=()=>!!(stream&&stream.getAudioTracks()[0]?.readyState=='live');
+async function mic(){
+  if(micOn()){actx();return true}
+  if(!navigator.mediaDevices?.getUserMedia){say('Este navegador não liberou o microfone aqui. Abra no Chrome ou no Edge, ou publique a página em um endereço https. Os exercícios funcionam sem ele, só que sem medição.');return false}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const a=actx();an=a.createAnalyser();an.fftSize=a.sampleRate>50000?8192:4096;an.smoothingTimeConstant=0;
+    a.createMediaStreamSource(stream).connect(an);buf=new Float32Array(an.fftSize);micb();return true;
+  }catch(e){stream=null;micb();say(e.name=='NotAllowedError'?'O microfone está bloqueado. Libere no cadeado ao lado do endereço e tente de novo. Enquanto isso, dá para treinar sem medição.':'Não encontrei um microfone funcionando. Dá para treinar sem medição.');return false}
+}
+function micOff(){stream?.getTracks().forEach(t=>t.stop());stream=null;micb()}
+function micb(){const o=micOn();$('micb').textContent=o?'Microfone ligado':'Ligar microfone';$('micb').classList.toggle('on',o)}
+const say=t=>{$('msg').textContent=t||''};
+
+/* altura da voz: autocorrelação normalizada (método de McLeod) */
+function pitch(x,sr){
+  const st=sr>50000?2:1,r=sr/st,W=1536,lo=Math.floor(r/520),hi=Math.min(Math.ceil(r/62),Math.floor(x.length/st)-W-2),n=new Float32Array(hi+2);
+  for(let k=lo-1;k<=hi+1;k++){let a=0,m=0;for(let i=0;i<W;i++){const p=x[i*st],q=x[(i+k)*st];a+=p*q;m+=p*p+q*q}n[k]=m?2*a/m:0}
+  let mx=0;const pk=[];
+  for(let k=lo;k<=hi;k++)if(n[k]>.5&&n[k]>=n[k-1]&&n[k]>n[k+1]){pk.push(k);if(n[k]>mx)mx=n[k]}
+  if(mx<.8)return 0;
+  const k=pk.find(k=>n[k]>=mx*.93),a=n[k-1],b=n[k],c=n[k+1],d=a-2*b+c;
+  return r/(k+(d?(a-c)/(2*d):0));
+}
+function sample(){
+  an.getFloatTimeDomainData(buf);let e=0;for(const v of buf)e+=v*v;
+  const rms=Math.sqrt(e/buf.length);return{rms,f:rms>R.thr?pitch(buf,ac.sampleRate):0};
+}
+
+/* ---------- desenho ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let cw=0,chh=0;
+const LO=-9,HI=13,yy=s=>chh-18-(cl(s,LO,HI)-LO)/(HI-LO)*(chh-36);
+const lvl=(e,v)=>e.u=='ar'?-6+v*15:v;
+function segs(e){const o=[];let t=0;const one=e.pf?e.pf():e.p;for(let c=0;c<(e.c||1);c++)for(const [l,a,b,d] of one){o.push({l,a,b,s:t,e:t+d});t+=d}return o}
+function fit(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cw=r.width;chh=r.height;cv.width=cw*d;cv.height=chh*d;cx.setTransform(d,0,0,d,0,0)}
+function txt(s,x,y,c,al='left',z=14){cx.font=`500 ${z}px Figtree,sans-serif`;cx.fillStyle=c;cx.textAlign=al;cx.fillText(s,x,y)}
+function draw(){
+  if(!cw)return;const e=E;cx.clearRect(0,0,cw,chh);cx.lineCap='round';
+  if(e.fig){const g=R.on&&cur()||(R.segs||(R.segs=segs(e)))[0],i=R.segs.indexOf(g),q=R.on?Math.max(0,R.t-g.s):0;e.fig=='boca'?mouth(cw/2,chh/2,chh/190,g.l[0]):bust(e.fi?e.fi[i%e.fi.length]:i,q);return}
+  const run=R.on,t=run?R.t:0,pth=e.t=='path',pps=cl(cw/9,46,120),px=pth?cw*.28:cw*.86,X0=s=>px+(s-t)*pps;
+  if(!pth&&e.k!='som'&&e.t!='free'){
+    const [a,b]=zone();cx.fillStyle='#35504f';cx.fillRect(0,yy(b),cw,yy(a)-yy(b));
+    txt('sua faixa confortável',12,yy(b)-8,'#8ad0cb');
+  }
+  if(e.u!='ar'){txt('mais agudo',cw-12,20,'#a48ea6','right',13);txt('mais grave',cw-12,chh-9,'#a48ea6','right',13)}
+  if(pth){
+    const P=R.segs||(R.segs=segs(e));
+    for(const g of P){
+      if(g.a==null||X0(g.e)<-40||X0(g.s)>cw+40)continue;
+      const y1=yy(lvl(e,g.a)),y2=yy(lvl(e,g.b)),x1=X0(g.s)+(e.u?0:8),x2=X0(g.e)-(e.u?0:8);
+      cx.strokeStyle=run&&t>=g.s&&t<g.e?'#5f9390':'#3f6463';cx.lineWidth=e.u?14:20;
+      cx.beginPath();cx.moveTo(x1,y1);const xm=(x1+x2)/2;cx.bezierCurveTo(xm,y1,xm,y2,x2,y2);cx.stroke();
+      if(e.u!='ar'&&x2-x1>20&&g.l.length*7.5<x2-x1+30)txt(g.l,xm,(y1+y2)/2-18,'#bfe6e3','center');
+    }
+  }
+  if(e.mini){const g=run&&cur();mouth(62,54,.62,g?g.l:e.id=='cinco'?'mó':'mi')}
+  const F=R.fr;
+  if(run&&F.length){
+    cx.strokeStyle='#ffc7a0';
+    for(let i=F.length-1;i>0;i--){
+      const a=F[i-1],b=F[i];if(X0(b.t)<-10)break;
+      if(e.k=='som'){if(b.rms<=R.thr)continue;cx.lineWidth=cl(8+b.db*1.5,6,60);cx.globalAlpha=.9;cx.beginPath();cx.moveTo(X0(a.t),chh/2);cx.lineTo(X0(b.t),chh/2);cx.stroke();continue}
+      if(!a.f||!b.f||b.t-a.t>.2)continue;
+      cx.lineWidth=cl(3+b.db*.45,3,17);cx.globalAlpha=1;cx.beginPath();cx.moveTo(X0(a.t),yy(a.s));cx.lineTo(X0(b.t),yy(b.s));cx.stroke();
+    }
+    cx.globalAlpha=1;
+  }else if(!run&&!pth){
+    cx.strokeStyle='#9c7c7f';let p;
+    const f=e.k=='som'?()=>[2,26]:e.k=='nota'?x=>[-.6+Math.sin(x*9)*.12,11]:e.t=='free'?x=>[5-x*2.1-Math.sin(x)*.4,9]:x=>[-.8+Math.sin(x*2.1)*1.6+Math.sin(x*5)*.6-(x%2.6)*.7,5+3.5*Math.abs(Math.sin(x*6))];
+    for(let i=0;i<=160;i++){const x=i/160*5.6,[s,w]=f(x),q=[14+i/160*(px-14),yy(s)];const gap=e.k?x%2.8>2.4:e.t!='free'&&x%2.6>2.25;if(p&&!gap){cx.lineWidth=w;cx.beginPath();cx.moveTo(...p);cx.lineTo(...q);cx.stroke()}p=gap?null:q}
+    cx.globalAlpha=1;txt('exemplo de traçado',12,chh-9,'#a48ea6','left',13);
+  }
+  if(pth){cx.strokeStyle='#f7eef455';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(px,0);cx.lineTo(px,chh);cx.stroke();
+    if(e.u=='ar'&&run){const g=cur();if(g){let k=(t-g.s)/(g.e-g.s);k=k*k*(3-2*k);cx.fillStyle='#ffc7a0';cx.beginPath();cx.arc(px,yy(lvl(e,g.a+(g.b-g.a)*k)),15,0,7);cx.fill()}}}
+}
+const MB={'Á':[50,52],'É':[58,36],'Ê':[54,22],'I':[68,11],'Ó':[36,42],'Ô':[27,28],'U':[14,13],'mi':[68,11],'mé':[58,36],'má':[50,52],'mó':[36,42],'mu':[14,13],ar:[40,3]};
+function mouth(x,y,z,k){
+  const g=MB[k]||MB.ar;R.mw=R.mw==null?g[0]:R.mw+(g[0]-R.mw)*.16;R.mh=R.mh==null?g[1]:R.mh+(g[1]-R.mh)*.16;const w=R.mw*z,h=R.mh*z,l=13*z,E2=(a,b,c,dy=0)=>{cx.fillStyle=c;cx.beginPath();cx.ellipse(x,y+dy,a,b,0,0,7);cx.fill()};
+  E2(w+l*1.25,h+l,'#d4917f');E2(w+l*1.1,h*.8+l*.6,'#e2a795',h*.2+l*.35);
+  cx.save();cx.beginPath();cx.ellipse(x,y,w,h,0,0,7);cx.fillStyle='#3b1a26';cx.fill();cx.clip();
+  E2(w*.75,h*.6,'#b9707a',h*.85);cx.fillStyle='#f5ece6';cx.beginPath();cx.ellipse(x,y-h,w*.82,Math.min(h*.55,15*z),0,0,7);cx.fill();cx.restore();
+}
+function bust(i,t){ // boneco do alongamento: i = movimento, t = segundos
+  const z=chh/250,x=cw/2,y=chh*.45,s=Math.sin,e=Math.min(1,t/1.5),P=(c,f)=>{cx.fillStyle=c;cx.beginPath();f();cx.fill()};
+  const sx=i==0?s(t*2)*7*z:0,sy=i==0?Math.cos(t*2)*11*z:0,ang=i==1?-.42*e:i==2?.42*e:0;
+  P('#5f9390',()=>{cx.moveTo(x-100*z+sx,chh+4);cx.bezierCurveTo(x-104*z+sx,y+62*z+sy,x-60*z+sx,y+64*z+sy,x-20*z,y+52*z);cx.lineTo(x+20*z,y+52*z);cx.bezierCurveTo(x+60*z-sx,y+64*z+sy,x+104*z-sx,y+62*z+sy,x+100*z-sx,chh+4)});
+  cx.save();cx.translate(x,y+50*z);cx.rotate(ang);cx.translate(-x,-(y+50*z));
+  P('#d9a184',()=>cx.roundRect(x-16*z,y+20*z,32*z,42*z,10*z));
+  P('#ecb998',()=>cx.ellipse(x,y-14*z,40*z,50*z,0,0,7));
+  P('#3d2730',()=>{cx.moveTo(x-42*z,y-16*z);cx.bezierCurveTo(x-52*z,y-86*z,x+52*z,y-86*z,x+42*z,y-16*z);cx.bezierCurveTo(x+30*z,y-42*z,x-18*z,y-34*z,x-42*z,y-16*z)});
+  cx.strokeStyle='#3d2730';cx.lineWidth=3*z;for(const d of[-1,1]){cx.beginPath();cx.arc(x+d*15*z,y-14*z,5*z,.2,2.9);cx.stroke()}
+  if(i>3){const a=t*2.4*(i==6?-1:1),op=i==5?3+Math.abs(s(t*5))*13:i==8?3+Math.abs(s(t*4.2))*11+Math.abs(s(t*2.3))*4:i==7?6:8,wd=i==8?10+6*s(t*3.1):i==5?11:15;
+    P('#8d4a50',()=>cx.ellipse(x,y+14*z,wd*z,op*z,0,0,7));if(i==8){}else if(i==5)P('#e58f8f',()=>cx.ellipse(x,y+(14-op*.45)*z,8*z,3.5*z,0,0,7));else if(i==7){const q=Math.floor(t*1.2)%4;P('#e58f8f',()=>cx.ellipse(x+[0,0,-14,14][q]*z,y+(14+[-9,11,0,0][q])*z,(q<2?6:9)*z,(q<2?10:6)*z,0,0,7))}else P('#e58f8f',()=>cx.arc(x+Math.cos(a)*13*z,y+14*z+s(a)*8*z,6*z,0,7))}
+  else P('#8d4a50',()=>cx.ellipse(x,y+14*z,(i==3?9:11)*z,(i==3?6:2.5)*z,0,0,7));
+  if(i==3)for(const d of[-1,1]){const a=t*3.4;P('#d9a184',()=>cx.ellipse(x+d*(39+Math.cos(a)*3)*z,y+(2+s(a)*5)*z,9*z,14*z,d*.3,0,7))}
+  cx.restore();
+}
+const cur=()=>R.segs?.find(g=>R.t>=g.s&&R.t<g.e);
+const ro=new ResizeObserver(()=>{fit();draw()});ro.observe(cv);
+
+/* ---------- motor ---------- */
+let E=X.soltar,R={on:0,fr:[],t:0,thr:.004},REC=null,last=null,raf=0;
+const newR=()=>({on:0,fr:[],t:0,thr:.004,pre:[],i:0,ph:[],ph0:0,best:0,cur:0,sil:0,cutT:null,mic:false,tot:0,ok:0});
+function load(){
+  stop(true);E=X[Q[qi]];R=newR();
+  $('exf').textContent=(G.find(g=>g[0]==E.g)||['','Medição'])[1];$('exn').textContent=E.n;$('exh').dataset.h=E.h+(E.t=='clear'&&SR?' Para conferir as palavras, o navegador pode enviar o áudio desta parte ao serviço de voz dele (no Chrome, o Google).':'');
+  $('res').hidden=true;say('');$('l1').textContent=$('l2').textContent='';
+  const p=E.t=='path'&&!E.u;quiet();$('hear').hidden=!!E.nomic||!!E.nohear;$('hear').textContent=HL();$('guial').hidden=!E.nomic||!TS;$('togl').hidden=!p;tut();$('pacel').hidden=!(E.t=='read'&&E.g&&!E.livre||E.t=='clear');
+  $('pace').value=E.t=='clear'?'90':'0';
+  if(E.t=='read')R.i=(Math.floor(Date.now()/864e5)+(E.off||0))%E.p.length;
+  $('nx').hidden=!(E.t=='read'&&E.p.length>1);$('nx').textContent=E.livre?'Outro tema':'Outro texto';
+  $('skip').hidden=Q.length<2;
+  $('go').textContent=E.t=='clear'?'Falar':'Começar';$('go').disabled=false;
+  cue0();side();draw();
+}
+const words=s=>s.split(/\s+/);
+const FASE=t=>t<15?'Começo: diga qual é o assunto':t<45?'Meio: conte duas ou três coisas sobre ele':t<60?'Fim: feche com uma frase que desce':'Já pode encerrar';
+function phrase(){ // frase ou texto com palavras marcáveis
+  $('cue').className=E.t=='read'?'txt':'';let n=0;
+  $('cue').innerHTML='<div>'+words(E.p[R.i]).map(w=>w=='/'?'<i>/</i>':`<span data-n="${n++}">${esc(w)}</span>`).join(' ')+(E.livre?'<p id="fase">Começo, meio e fim: a tela avisa a hora de mudar.</p>':'')+'</div>';R.nw=n;
+}
+function cue0(){
+  if(E.p&&E.t!='path')return phrase();
+  $('cue').className='';$('cue').textContent=E.t=='path'?(R.segs=segs(E)).find(g=>E.u||g.a!=null).l:E.l;
+}
+async function start(){
+  say('');quiet();if($('tut').open)$('tut').open=false;$('vid').querySelector('video')?.pause();$('vid').querySelector('iframe')&&vid();$('res').hidden=true;const i=E.t=='read'||E.t=='clear'?R.i:0,keep=E.t=='clear'?{tot:R.tot,ok:R.ok,miss:R.miss||[]}:{};
+  R=Object.assign(newR(),{i,miss:[]},keep);R.on=1;$('go').disabled=true;
+  const me=R;
+  const only=E.t=='clear'&&SR&&touch&&!srBad;if(only&&micOn())micOff();
+  if(!E.nomic&&!only){me.mic=await mic();if(R!==me||!me.on)return}
+  if(E.t!='path')phrase0();else me.segs=segs(E);
+  $('go').disabled=false;$('go').textContent=E.t=='read'||E.t=='clear'?'Terminei':'Parar';
+  if(E.t=='say'){$('nx').hidden=false;$('nx').textContent='Próxima frase'}else $('nx').hidden=true;
+  me.lead=E.t=='clear'?.6:E.nomic?.5:3;me.t0=performance.now()+me.lead*1000;
+  if(me.mic&&window.MediaRecorder){try{const ch=[],m=new MediaRecorder(stream);m.ondataavailable=e=>e.data.size&&ch.push(e.data);m.start();REC={m,ch}}catch(e){REC=null}}
+  if(E.t=='clear')listen(me);
+  if(E.t=='path'&&!E.u&&$('tog').checked)me.osc=tones(me.segs,me.lead);
+  cancelAnimationFrame(raf);loop();
+}
+const phrase0=()=>E.p?phrase():($('cue').className='',$('cue').textContent=E.l);
+function loop(){
+  if(!R.on)return;raf=requestAnimationFrame(loop);
+  const now=performance.now(),t=R.t=(now-R.t0)/1000;
+  if(R.mic&&micOn()&&now-(R.ls||0)>28){
+    R.ls=now;const p=sample();
+    if(t<0){R.pre.push(p.rms);R.thr=cl(pct(R.pre,.25)*2.8,.004,.02)}
+    let f=p.f;if(f){R.h=[...(R.h||[]).slice(-2),f];f=med(R.h)}else R.h=[];
+    const o={t,rms:p.rms,f,s:f?semi(f):0,db:Math.max(0,20*Math.log10(p.rms/R.thr))};R.fr.push(o);
+    if(t>=0)track(o);
+    $('l1').textContent=f?`${Math.round(f)} Hz · ${note(f)}`:p.rms>R.thr?'ouvindo':'silêncio';
+  }
+  if(t<0&&E.t!='clear'){$('l2').textContent=E.nomic?'':'Começa em '+Math.ceil(-t)+(R.mic?' · fique em silêncio':'')}
+  else tick(t);
+  draw();
+}
+function tick(t){
+  if(E.t=='path'){
+    const g=cur(),end=R.segs.at(-1).e;if(!g&&t>=end)return finish();
+    if(g){const s=g.l=='ar'?'Puxe o ar':g.l;if(R.lc!==g){R.lc=g;$('cue').textContent=s;if(E.nomic&&$('guia').checked)speak([s.replace(/^([ÁÉÊIÓÔU]):/,'$1,')],1.05)}}
+    $('l2').textContent='Faltam '+Math.ceil(end-t)+' s';
+  }else if(E.secs){
+    $('l2').textContent='Faltam '+Math.max(0,Math.ceil(E.secs-t))+' s'+(E.t=='hold'&&R.mic?` · melhor: ${num(R.best,1)} s`:'');
+    if(E.t=='hold'&&R.cur>.5)$('cue').textContent=num(R.cur,1)+' s';else if(E.t=='hold')$('cue').textContent=E.seq?E.seq[(R.sq||0)%E.seq.length]:E.l;
+    if(t>=E.secs)finish();
+  }else{
+    const pc=+$('pace').value;
+    if(pc&&!$('pacel').hidden&&!R.sc){const k=Math.floor(t*pc/60);if(k!==R.pk){R.pk=k;document.querySelectorAll('#cue span').forEach(s=>s.classList.toggle('now',+s.dataset.n==k))}}
+    $('l2').textContent=E.t=='say'?`Frase ${R.i+1} de ${E.p.length}`:E.t=='clear'?`Frase ${R.i+1} de ${E.p.length}`:Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+    if(E.livre&&$('fase')){const f=FASE(t);if($('fase').textContent!=f)$('fase').textContent=f}
+    if(E.t=='read'&&t>240)finish();
+  }
+}
+function track(o){
+  const snd=E.k=='som'||E.k=='fala'?o.rms>R.thr:!!o.f;
+  if(E.t=='hold'){
+    if(snd){if(R.st==null)R.st=o.t;R.sil=0;R.lt=o.t;R.cur=o.t-R.st;if(E.seq&&R.cur>1.2&&!R.cnt){R.cnt=1;R.sq=(R.sq||0)+1}if(R.cur>R.best){R.best=R.cur;R.bs=[R.st,o.t]}}
+    else if(R.st!=null&&o.t-R.lt>(E.k=='fala'?.65:.25)){R.st=null;R.cur=0;R.cnt=0}
+  }
+  if(E.t=='say'){
+    if(snd){R.v=(R.v||0)+1;R.lv=o.t}
+    else if(R.v>14&&o.t-R.lv>1.2)next();
+  }
+}
+function next(){ // próxima frase do tipo "say"
+  const f=R.fr.filter(o=>o.t>=R.ph0&&o.f);
+  if(f.length>10){const m=med(f.map(o=>o.s)),e=f.slice(-9);R.ph.push({i:R.i,m,d:med(e.map(o=>o.s))-m,v:med(f.map(o=>o.db)),sd:sd(f.map(o=>o.s).filter(x=>Math.abs(x-m)<9))})}
+  R.ph0=R.t;R.v=0;if(R.i+1>=E.p.length)return finish();R.i++;phrase();
+}
+function stop(q){
+  if(!R.on)return;R.on=0;cancelAnimationFrame(raf);R.osc?.stop();rec&&(rec.onend=null,rec.abort(),rec=null);
+  const r=REC;REC=null;if(r&&q){try{r.m.stop()}catch(e){}}return r;
+}
+function blobOf(r){return new Promise(k=>{if(!r||r.m.state=='inactive')return k(null);r.m.onstop=()=>k(r.ch.length?new Blob(r.ch,{type:r.m.mimeType}):null);r.m.stop()})}
+async function finish(){
+  if(!R.on)return;const me=R,e=E,r=stop();$('go').disabled=true;const b=await blobOf(r);if(R!==me)return;
+  $('go').disabled=false;$('nx').hidden=e.t!='read'||e.p.length<2;$('nx').textContent=E.livre?'Outro tema':'Outro texto';
+  document.querySelectorAll('#cue .now').forEach(s=>s.classList.remove('now'));
+  const out=grade(me,e);show(out.n,out.tip,b,e);mark(me,e);
+  $('go').textContent='Repetir';if(e.t!='read')cue0();draw();
+}
+
+/* ---------- resultados ---------- */
+function put(k,v){S.log.push({d:day(),k,v:Math.round(v*10)/10});S.log=S.log.slice(-600)}
+function grade(r,e){
+  const n=[],V=r.fr.filter(o=>o.t>=0&&o.f);let tip=e.tip||'';
+  if(e.nomic)return{n,tip:tip||'Feito. Siga para o próximo com o corpo solto.'};
+  if(!r.mic)return{n,tip:'Feito. Com o microfone ligado, você vê aqui as medidas e pode se ouvir.'};
+  const few='Quase não ouvi a sua voz. Chegue mais perto do microfone, confira se ele é o certo e tente de novo.';
+  if(e.t=='hold'){
+    if(r.best<1)return{n,tip:few};
+    n.push([num(r.best,1)+' s',e.k=='fala'?'de fala num fôlego só':'som mais longo']);if(e.id=='sss'||e.id=='mmm')put(e.id=='sss'?'ar':'mmm',r.best);
+    if(e.k=='nota'){const z=V.filter(o=>o.t>=r.bs[0]+.3&&o.t<=r.bs[1]-.3).map(o=>o.s);if(z.length>8){const d=sd(z);n.push([d<.35?'Firme':d<.8?'Quase firme':'Oscilou','estabilidade da nota'])}}
+    else if(e.k=='som'){const z=r.fr.filter(o=>o.t>=r.bs[0]+.4&&o.t<=r.bs[1]-.4).map(o=>o.db);if(z.length>8){const d=sd(z);n.push([d<2?'Igual':d<4?'Quase igual':'Irregular','força do ar'])}}
+  }
+  if(e.t=='path'){
+    let a=0,k=0;for(const o of V){const g=r.segs.find(g=>o.t>=g.s&&o.t<g.e);if(!g||g.a==null)continue;let q=(o.t-g.s)/(g.e-g.s);q=q*q*(3-2*q);const d=o.s-(g.a+(g.b-g.a)*q),m=Math.abs(d-12*Math.round(d/12));a++;if(m<(g.a==g.b?1.2:2.2))k++}
+    if(a<20)return{n,tip:few+(e.id=='labios'?' Na vibração de lábios isso é comum: o que vale é os lábios não travarem.':'')};
+    n.push([Math.round(k/a*100)+'%','do tempo junto do desenho']);
+  }
+  if(e.t=='say'){
+    if(!r.ph.length)return{n,tip:few};
+    if(e.dir){
+      const q=r.ph.map(p=>{const k=e.dir[p.i];return[k,k=='u'?p.d>1:k=='d'?p.d<-.8:Math.abs(p.d)<=1.3]}),f={u:'para cima',r:'retas',d:'para baixo'},bad=['u','r','d'].filter(k=>q.some(x=>x[0]==k&&!x[1])).map(k=>f[k]);
+      n.push([q.filter(x=>x[1]).length+' de '+q.length,'finais como a tela pediu']);
+      return{n,tip:bad.length?'Faltou marcar mais as '+bad.join(' e as ')+'. Exagere o movimento na última palavra e ouça a gravação.':'Os três finais saíram diferentes. Agora tente com menos exagero, como numa conversa.'}}
+    if(e.id=='volume'){
+      const g=k=>r.ph.filter(p=>p.i%3==k),x=g(0),y=g(2);if(!x.length||!y.length)return{n,tip:few};
+      const A=k=>k.reduce((a,p)=>a+p.v,0)/k.length,B=k=>k.reduce((a,p)=>a+p.m,0)/k.length,dv=A(y)-A(x),dm=B(y)-B(x);
+      n.push([(dv>0?'+':'')+num(dv,0)+' dB','do baixinho ao forte'],[(dm>0?'+':'')+num(dm,1)+' st','quanto o tom subiu (semitons)']);
+      return{n,tip:dv<4?'O baixinho e o forte ficaram parecidos. No forte, puxe mais ar e abra mais a boca.':dm>4?'O volume subiu, mas o tom foi junto. Um pouco é normal. No forte, pense em mandar a voz para a frente, não para cima.':'Muito bom: a voz ganhou força sem afinar.'}}
+    if(e.est){
+      const w=a=>Math.max(...a)-Math.min(...a),k=w(r.ph.map(p=>p.m))+w(r.ph.map(p=>p.sd));
+      n.push([k>3.5?'Bem diferentes':k>1.8?'Um pouco diferentes':'Parecidos','os jeitos entre si']);
+      return{n,tip:k>3.5?'A sua voz mudou de verdade de um jeito para o outro. Ouça e escolha qual combina mais com os seus vídeos.':'Exagere mais: propaganda bem animada e aguda, suspense bem grave e lento. Depois você reduz.'}}
+    const m=med(r.ph.map(p=>p.m)),[a,b]=zone();n.push([Math.round(hz(m))+' Hz','altura média']);
+    const ok=r.ph.filter(p=>p.m>=a-.5&&p.m<=b+.5).length;
+    if(e.g=='corpo')n.push([ok+' de '+r.ph.length,'frases na faixa confortável']);
+    if(e.fim)n.push([r.ph.filter(p=>p.d<-.8).length+' de '+r.ph.length,'frases terminaram descendo']);
+    if(e.g=='corpo')tip=m>b+1?'A voz subiu em relação à sua fala normal, o que costuma ser tensão ou pressa. Solte os ombros, faça um “hum-hum” e fale na altura dele.':m<a-1?'Você desceu além da faixa confortável. Não precisa empurrar: um pouco mais alto, com vibração no peito, soa mais cheio e cansa menos.':'Boa altura. Agora ouça a gravação e repare se a voz está solta ou apertada.';
+    else tip=e.tip||'Ouça a gravação: cada sílaba precisa aparecer separada, mesmo nas voltas rápidas.';
+  }
+  if(e.t=='free'){
+    if(V.length<25)return{n,tip:few};
+    S.low=Math.min(pct(V.map(o=>o.f),.08),base()*2**(-1/12));save();n.push([Math.round(S.low)+' Hz','sua nota grave confortável ('+note(S.low)+')']);
+    tip='Medida guardada. Os exercícios não vão pedir notas abaixo do seu limite confortável.';
+  }
+  if(e.t=='read'){
+    if(V.length<30)return{n,tip:few};
+    const A=r.fr.filter(o=>o.t>=0&&o.rms>r.thr),t0=A[0].t,t1=A.at(-1).t,w=e.p[r.i].split(/\s+/).filter(x=>x!='/').length,ppm=w/((t1-t0)/60);
+    let ps=0;for(let i=1;i<A.length;i++)if(A[i].t-A[i-1].t>.35)ps++;
+    const cut=ppm>260||e.livre;const z=V.map(o=>o.s),m=med(z),core=z.filter(x=>Math.abs(x-m)<9),v=sd(core),f=hz(m);
+    if(e.id=='medir'){S.base=f;S.low=0;save();n.push([Math.round(f)+' Hz','altura natural da sua fala ('+note(f)+')']);tip='Medida guardada. É a partir dela que os exercícios mostram a sua faixa confortável.';return{n,tip}}
+    if(!cut)n.push([Math.round(ppm)+'','palavras por minuto']);n.push([ps+'','pausas'],[v<1.6?'Reta':v<2.6?'Viva':'Muito viva','entonação'],[Math.round(f)+' Hz','altura média']);
+    if(!cut)put('ppm',ppm);put('hz',f);
+    tip=e.livre?'Ouça sem olhar para a tela. Conte quantos “éé”, “tipo” e “né” apareceram e tente trocar a metade por silêncio na próxima vez.':cut?'Parece que a leitura parou antes do fim do texto, então não contei o ritmo.':ppm>175?'Está rápido. Respeite as barras: a pausa dá tempo de a pessoa entender e de você respirar.':ppm<105?'Está bem pausado. Para explicar algo difícil é ótimo; para narração, junte mais as palavras dentro de cada trecho.':v<1.6?'Ritmo bom, mas a melodia ficou reta. Escolha uma palavra importante por trecho e dê mais cor a ela.':'Ritmo confortável de ouvir. Na gravação, confira se o fim das frases continua audível.';
+  }
+  return{n,tip};
+}
+let url;
+function show(n,tip,b,e){
+  $('nums').innerHTML=n.map(x=>`<div><b>${esc(x[0])}</b><small>${esc(x[1])}</small></div>`).join('');$('tip').textContent=tip;
+  const P=$('play');P.innerHTML='';if(url)URL.revokeObjectURL(url);url=null;
+  if(b&&e.t!='free'){
+    url=URL.createObjectURL(b);const a=document.createElement('audio');a.controls=true;a.src=url;a.setAttribute('aria-label','Sua gravação');P.append(a);
+    const g=document.createElement('button');g.textContent='Guardar gravação';
+    const keep=async()=>{g.disabled=true;const k=await recs('readwrite',s=>s.put({id:Date.now(),n:e.n,ref:e.id=='ref',b}));g.textContent=k?'Guardada em “Minha voz”':'Não foi possível guardar'};
+    g.onclick=keep;P.append(g);if(e.id=='ref')keep();
+  }
+  if(Q[qi+1]!=null){const x=document.createElement('button');x.className='go';x.textContent='Próximo: '+X[Q[qi+1]].n;x.onclick=()=>{qi++;load();top_()};P.append(x)}
+  else if(!custom&&Q.length>1){const p=document.createElement('b');p.textContent='Treino de hoje completo.';P.append(p)}
+  $('res').hidden=false;$('res').scrollIntoView({block:'nearest'});
+}
+const top_=()=>{const y=$('player').getBoundingClientRect().top;if(y<-20)scrollBy({top:y})};
+function mark(r,e){
+  if(r.t<4)return;const d=S.days[day()]=S.days[day()]||{s:0,n:0};d.s+=Math.max(5,Math.round(r.tt||r.t));d.n++;done.add(qi);if(r.mic&&e.id=='ref')S.refs=[...new Set([...(S.refs||[]),day()])];if(d.s>1500&&!d.av){d.av=1;say('Você já treinou mais de 25 minutos hoje. Pare por aqui ou descanse a voz uns cinco minutos em silêncio: treinar demais cansa em vez de ajudar.')}S.seen[e.id]=1;save();side();
+}
+
+/* ---------- clareza: reconhecimento de fala ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,touch=matchMedia('(pointer:coarse)').matches;let rec=null,srBad=false;
+const NUMS={1:'um',2:'dois',3:'tres',4:'quatro',5:'cinco',6:'seis',7:'sete',8:'oito',9:'nove',10:'dez',16:'dezesseis'};
+const nrm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/-/g,' ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean).map(w=>NUMS[w]||w);
+function align(a,b){ // quais palavras de a aparecem em b, na ordem
+  const m=a.length,n=b.length,L=Array.from({length:m+1},()=>new Uint16Array(n+1));
+  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)L[i][j]=a[i]==b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const ok=Array(m).fill(false);let i=0,j=0;while(i<m&&j<n)if(a[i]==b[j]){ok[i]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++;return ok;
+}
+function listen(me){
+  me.tx='';if(!SR||srBad)return;
+  let q;const r=rec=new SR();r.lang='pt-BR';r.continuous=true;r.interimResults=true;
+  r.onresult=e=>{me.tx=Array.from(e.results).map(x=>x[0].transcript).join(' ');clearTimeout(q);
+    const a=nrm(E.p[me.i]),h=nrm(me.tx);q=setTimeout(()=>{if(R===me&&me.on)endClear()},h.length>=a.length-1?900:2200)};
+  r.onerror=e=>{if(e.error=='no-speech'||e.error=='aborted')return;srBad=true;me.err=e.error};
+  r.onend=()=>{if(R===me&&me.on){if(me.ask||me.tx)judge(me);else if(!me.err)try{r.start()}catch(x){}else say('O reconhecimento de fala não funcionou neste navegador. Fale a frase e toque em “Terminei”. Dá para treinar mesmo assim.')}};
+  try{r.start()}catch(e){srBad=true}
+}
+function endClear(){
+  if(!R.on||R.ask)return;R.ask=1;$('go').disabled=true;const me=R;
+  if(rec){rec.stop();setTimeout(()=>{if(R===me&&me.on)judge(me)},2500)}else judge(me);
+}
+async function judge(me){
+  if(me.jd)return;me.jd=1;const r=stop();const b=await blobOf(r);if(R!==me)return;
+  $('go').disabled=false;me.sc=1;const tgt=E.p[me.i].split(/\s+/),n=[];let tip;
+  document.querySelectorAll('#cue .now').forEach(s=>s.classList.remove('now'));
+  if(me.tx){
+    const flat=tgt.flatMap((w,i)=>nrm(w).map(x=>[x,i])),ok=align(flat.map(x=>x[0]),nrm(me.tx)),bad=new Set(flat.filter((x,i)=>!ok[i]).map(x=>x[1]));
+    document.querySelectorAll('#cue span').forEach(s=>s.classList.add(bad.has(+s.dataset.n)?'no':'ok'));
+    const g=tgt.length-bad.size;me.tot+=tgt.length;me.ok+=g;n.push([`${g} de ${tgt.length}`,'palavras entendidas']);put('clareza',g/tgt.length*100);
+    tip=bad.size?'As palavras sublinhadas não foram entendidas. Repita a frase mais devagar, abrindo mais a boca nelas.':'Tudo entendido. Repita um pouco mais rápido ou vá para a próxima.';
+    tip+=` O programa ouviu: “${me.tx.trim()}”.`+(bad.size?' Ele também erra às vezes'+(b?', então confira na gravação.':'.'):'');
+  }else tip=!SR||srBad?'O reconhecimento de fala não está disponível aqui (costuma funcionar no Chrome e no Edge). '+(b?'Ouça a gravação e veja se alguém de fora entenderia cada palavra.':'Repita a frase: desta vez ela será gravada para você se ouvir.'):'Não consegui entender nada. Chegue mais perto do microfone e tente de novo.';
+  const last=me.i+1>=E.p.length;
+  show(n,tip,b,E);
+  const P=$('play'),x=document.createElement('button');x.className=last?'':'go';x.textContent=last?'Voltar à primeira frase':'Próxima frase';
+  x.onclick=()=>{R.i=last?0:R.i+1;R.sc=0;R.segs=null;$('res').hidden=true;phrase();$('go').textContent='Falar';draw();if(!last)start()};
+  P.querySelector('button.go')?.classList.toggle('go',last);P.prepend(x);
+  me.tt=me.t+me.lead;mark({t:9,tt:me.tt},E);$('go').textContent='Repetir';draw();
+}
+
+/* ---------- sons de exemplo ---------- */
+function tones(sg,lead){
+  const a=actx(),o=a.createOscillator(),g=a.createGain(),z=a.currentTime+lead;o.type='triangle';g.gain.value=0;o.connect(g).connect(a.destination);
+  for(const s of sg){if(s.a==null)continue;const p=z+s.s,q=z+s.e;o.frequency.setValueAtTime(hz(s.a),p);if(s.a!=s.b)o.frequency.exponentialRampToValueAtTime(hz(s.b),q);
+    g.gain.setValueAtTime(0,p);g.gain.linearRampToValueAtTime(.22,p+.05);g.gain.setValueAtTime(.22,q-.09);g.gain.linearRampToValueAtTime(0,q-.02)}
+  o.start();o.stop(z+sg.at(-1).e);return o;
+}
+/* voz sintética simples: fonte sonora + três ressonâncias da boca */
+const FM={a:[800,1,1250,.6,2600,.22],e:[560,1,1800,.45,2500,.25],i:[300,1,2250,.3,3000,.2],o:[520,1,920,.7,2500,.1],u:[320,1,780,.3,2400,.04],m:[250,1,1000,.07,2200,.03]};
+function sing(L){ // [vogal, início, fim, segundos, começaComM]
+  const a=actx(),m=a.createGain(),z=a.currentTime+.08,T=L.reduce((x,n)=>x+n[3],0);m.connect(a.destination);
+  if(L[0][0]=='s'){const b=a.createBuffer(1,a.sampleRate*T,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    const n=a.createBufferSource(),f=a.createBiquadFilter();n.buffer=b;f.type='highpass';f.frequency.value=5200;n.connect(f).connect(m);m.gain.setValueAtTime(0,z);m.gain.linearRampToValueAtTime(.11,z+.15);m.gain.setValueAtTime(.11,z+T-.3);m.gain.linearRampToValueAtTime(0,z+T);n.start(z);n.stop(z+T);return{n,T}}
+  const o=a.createOscillator(),v=a.createOscillator(),vg=a.createGain(),lf=a.createOscillator(),lg=a.createGain(),tr=a.createGain();o.type='sawtooth';v.frequency.value=5;vg.gain.value=1.2;v.connect(vg).connect(o.frequency);
+  lf.type='sine';lf.frequency.value=23;lg.gain.value=0;lf.connect(lg).connect(tr.gain);tr.connect(m);m.gain.value=0;
+  const B=[0,1,2].map(i=>{const f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.Q.value=[4,8,9][i];o.connect(f).connect(g).connect(tr);return[f,g]});
+  const set=(k,t,q)=>B.forEach(([f,g],i)=>{f.frequency.setTargetAtTime(FM[k][i*2],t,q);g.gain.setTargetAtTime(FM[k][i*2+1]*1.5,t,q)});
+  let t=z;for(const [k,x,y,d,mm] of L){const r=k=='r',w=r?'u':k;
+    o.frequency.setValueAtTime(hz(x),t);if(x!=y)o.frequency.exponentialRampToValueAtTime(hz(y),t+d);
+    set(mm?'m':w,t,.012);if(mm)set(w,t+.13,.03);lg.gain.setValueAtTime(r?.8:0,t);t+=d}
+  m.gain.setValueAtTime(0,z);m.gain.linearRampToValueAtTime(.5,z+.08);m.gain.setValueAtTime(.5,z+T-.18);m.gain.linearRampToValueAtTime(0,z+T);
+  for(const n of[o,v,lf]){n.start(z);n.stop(z+T+.05)}return{n:o,T,m};
+}
+/* leitura em voz alta pelo navegador */
+const TS=window.speechSynthesis;let vz=[];const gv=()=>{vz=TS?TS.getVoices().filter(v=>/^pt/i.test(v.lang)):[]};gv();TS?.addEventListener?.('voiceschanged',gv);
+function speak(L,rate=.95,end){
+  if(!TS)return;gv();TS.cancel();
+  if(!vz.length){say('Não achei uma voz em português neste navegador. No Windows, dá para instalar em Configurações, Hora e idioma, Fala.');end?.();return}
+  const v=vz.find(v=>/br/i.test(v.lang)&&/natural|google/i.test(v.name))||vz.find(v=>/br/i.test(v.lang))||vz[0];
+  L.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=rate;if(i==L.length-1)u.onend=u.onerror=()=>end?.();TS.speak(u)});
+}
+let demo=null,dt=0;
+const HL=()=>E.t=='say'||E.t=='clear'?'Ouvir a frase':E.livre?'Ouvir o tema':E.t=='read'?'Ouvir o texto':'Ouvir o exemplo';
+function quiet(){clearTimeout(dt);TS?.cancel();try{demo?.n?.stop();demo?.x?.stop()}catch(e){}demo=null;if($('hear'))$('hear').textContent=HL();const b=$('rd');if(b)b.textContent='Ouvir as instruções'}
+function hear(){
+  if(demo)return quiet();if(R.on)load();quiet();say('');$('hear').textContent='Parar o áudio';
+  const fim=()=>quiet(),play=L=>{demo=sing(L);dt=setTimeout(fim,demo.T*1000+250)};
+  if(E.id=='sss')return play([['s',0,0,4]]);
+  if(E.id=='mmm')return play([['m',0,0,3.5]]);
+  if(E.id=='sustenta')return play([['a',0,0,3.5]]);
+  if(E.id=='grave')return play([['m',1,-4,4.5]]);
+  if(E.id=='vvv'){play([['m',0,0,3.5]]);const b=sing([['s',0,0,3.5]]);b.m&&0;demo.x=b.n;return}
+  if(E.id=='folego'){demo={};return speak(['um, dois, três, quatro, cinco, seis, sete, oito, nove, dez'],.95,fim)}
+  if(E.t=='path'){
+    const L=[];for(const g of segs(E)){if(g.a==null){if(L.length)break;continue}
+      const l=g.l,k=l[0]=='b'||l[0]=='t'?'r':l=='mmm'?'m':({mi:'i','mé':'e','má':'a','mó':'o',mu:'u'})[l]||l[0];L.push([k,g.a,g.b,g.e-g.s,/^m[^m]/.test(l)])}
+    return play(L)}
+  const f=E.p[R.i];demo={};
+  if(E.id=='palavra'){const q=sing([['m',0,0,1.1]]);demo=q;dt=setTimeout(()=>speak([f.replace(/^\S+ /,'')],.9,fim),1050);return}
+  speak(E.t=='read'?f.split(' / '):E.id=='pataka'?[f.replace(/-/g,', '),f.replace(/-/g,', ')]:[f.replace(/^[^:]{4,30}: /,'')],E.t=='clear'?({90:.75,140:.95,185:1.2})[$('pace').value]||.85:.92,fim);
+}
+
+/* ---------- tutorial e vídeos ---------- */
+/* vídeos de cada exercício: [arquivo em videos/, id no YouTube, segundo em que o trecho começa no original, descrição] */
+const F='ph9CGcqAm28',M='b7uTdxWLvFA',VL={
+ soltar:[['soltar','1H5uxuieXK0',11,'Jane Celeste mostra como soltar o corpo e o rosto antes de falar']],
+ lingua:[['lingua',M,236,'A fonoaudióloga Luisa Catoira mostra os movimentos: estalo, frente, trás, cima, baixo e lados'],['lingua2',F,256,'Flávia Lucas passa a língua na frente dos dentes']],
+ mastiga:[['mastiga','vBiN-pcop-Y',70,'Massagem, mastigação exagerada e rotação da língua']],
+ calma:[['calma',M,1707,'Luisa Catoira: as sete respirações antes de subir ao palco']],
+ sustenta:[['vogais2',F,363,'Flávia Lucas sustenta as vogais até o ar acabar']],
+ triangulo:[['sirene','1H5uxuieXK0',152,'Jane Celeste faz os três triângulos: reto, subindo e descendo']],
+ espaguete:[['espaguete',M,516,'Luisa Catoira demonstra: engolir a saliva e falar “hô”']],
+ volume:[['volume','V611vuUHUkc',72,'Clube da Fala: por que falar alto não é falar agudo']],
+ tresfins:[['tresfins','lFaWYfKODLE',174,'Vânio Raiser termina a mesma frase dos três jeitos'],['finais','lFaWYfKODLE',71,'O que cada final de frase faz quem ouve sentir']],
+ sorriso:[['sorriso','ubD0Ompw78Y',134,'Canal Cantar de Verdade: contar com e sem os lábios esticados']],
+ estilos:[['estilos','YBQ-rfzLrXE',239,'O mesmo narrador como professor e como propaganda']],
+ bocejo:[['bocejo','u5uTDdmnOzk',7,'Bocejo guiado: faça junto com a turma']],
+ barriga:[['barriga','XaTby3DjxOk',128,'A fonoaudióloga Luciane Sagrette mostra o jeito errado e o certo'],['barriga2',F,625,'Flávia Lucas ensina a treinar deitado, com um livro na barriga']],
+ sss:[['sss','3Ah0zgW1FrA',0,'Faça junto: quatro segundos puxando, dois segurando e até 30 soltando. Pare antes se precisar']],
+ folego:[['folego','XaTby3DjxOk',295,'Luciane Sagrette explica como não gastar o ar antes de falar']],
+ labios:[['labios','cY7cwxXD7JY',49,'Rafa Barreiros mostra o apoio dos dedos, o que fazer e o que evitar'],['labios2',F,298,'Flávia Lucas faz a vibração de lábios e a de língua']],
+ trrr:[['trrr','Zs0UCHOsYTI',39,'Rubens Güths ensina do zero, com a ajuda de uma caneta'],['labios2',F,298,'Flávia Lucas faz a vibração de lábios e a de língua']],
+ canudo:[['canudo','gTj58ruHzSo',44,'Márcio Marques mostra como soprar e como conferir o ar com a mão']],
+ vvv:[['vvv','ArPIj-4KaVc',0,'Só o som, sem explicação: o sopro vira voz em “fff-vvv”, “sss-zzz” e “xxx-jjj”']],
+ mmm:[['humhum','4IFus0Tz45s',30,'Uma terapeuta de voz ensina o “mmm” suave (em inglês, com legenda)'],['mmm','29_AhQiOJII',0,'Para fazer junto: “hum” subindo e descendo']],
+ sirene:[['sirene','1H5uxuieXK0',152,'Jane Celeste faz o “u” reto, subindo e descendo, sem quebrar a voz'],['sirene2','wjKein-7Drk',4,'Demonstração de uma sirene completa']],
+ cinco:[['cinco','qrOINBhLpbY',0,'Demonstração das cinco notas descendo. Aqui no app, troque “mim” por “mó”']],
+ vogais:[['vogais2',F,363,'Flávia Lucas sustenta as vogais até o ar acabar'],['vogais','aVmM84VW76s',0,'Demonstração de mi, mé, má, mó, mu numa nota só. Faça no tom que for confortável']],
+ humhum:[['humhum','4IFus0Tz45s',30,'Como achar a vibração com um “mmm” suave (em inglês, com legenda)']],
+ palavra:[['palavra','4IFus0Tz45s',135,'Do “mmm” para as vogais e as frases (em inglês, com legenda)']],
+ oral:[['oral','H2gp4WLztVc',345,'Camila Loiola ensina o teste do nariz tapado'],[ 'oral2',M,122,'Luisa Catoira mostra a diferença entre voz no nariz e voz na boca']],
+ finais:[['finais','lFaWYfKODLE',71,'Vânio Raiser mostra a frase terminando para cima, reta e para baixo']],
+ longe:[['longe','V611vuUHUkc',155,'Dicas do Clube da Fala para quem fala baixo']],
+ boca:[['boca',F,209,'Flávia Lucas solta o rosto: abrir, fechar, bico e sorriso']],
+ caneta:[['caneta','vBiN-pcop-Y',123,'Por que usar os dedos no lugar da caneta, e como ler assim'],['caneta2',F,483,'Flávia Lucas faz com caneta: meses do ano e números'],['caneta3','-UDlqp7QXZY',18,'O Clube da Fala demonstra e compara antes e depois']],
+ mudo:[['mudo','v3HrJS71fb0',232,'Treino no espelho: observe a boca enquanto fala']],
+ pataka:[['pataka',F,425,'Flávia Lucas faz devagar e depois acelera']],
+ finalpal:[['finalpal',F,557,'“Cadê o R?”: o R que some no fim das palavras']],
+ rl:[['rl','uJ3SCSF3BEo',204,'Luciane Sagrette ensina o truque da vogal no meio']],
+ sz:[['vvv','ArPIj-4KaVc',0,'Ouça a diferença: “sss” vira “zzz” e “xxx” vira “jjj” quando a voz entra']],
+ nasal:[],
+ longas:[['longas','fCJC2imZHDQ',0,'“A rua de paralelepípedo é toda paralelepipedada”: repita junto']],
+ trava:[['trava','-3SbHen-MUM',0,'Trava-língua do mafagafo: repita junto'],['trava2','v3HrJS71fb0',305,'Primeiro com pausas, depois acelerando sem perder sílabas']],
+ narra:[['narra','YBQ-rfzLrXE',433,'Como fugir da leitura reta e como praticar']],
+ conto:[['conto','YBQ-rfzLrXE',337,'Emoção e pausa dramática, com exemplo']],
+ atende:[['atende','ELnF-3PINLw',0,'A modulação automática que irrita o cliente, e o que fazer no lugar']],
+ enfase:[['enfase','yrKzhlt4Qbo',223,'Uma frase, cinco sentidos, só mudando a palavra forte']],
+ improv:[['improv','hgRz13n-0uA',253,'Bianca Celoto divide a fala em começo, meio e fim'],['improv2','hgRz13n-0uA',528,'Use tempo e lugar para não se perder na história']],
+ esfria:[['esfria','1H5uxuieXK0',525,'Jane Celeste explica por que e como esfriar a voz']]
+};
+let vi=0;const semArq=new Set();
+const ytid=u=>{const m=/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/.exec(u);if(!m)return null;const t=/[?&#](?:t|start)=(?:(\d+)h)?(?:(\d+)m)?(\d+)?s?/.exec(u);return{id:m[1],s:t?(+t[1]||0)*3600+(+t[2]||0)*60+(+t[3]||0):0}};
+const exh=()=>{if(!$('tut').open){$('vid').querySelector('video')?.pause();if($('vid').querySelector('iframe'))vid()}$('exh').textContent=T[E.id]&&$('tut').open?T[E.id][0]:$('exh').dataset.h};
+function tut(){
+  const t=T[E.id];$('tut').hidden=!t;$('swap').hidden=true;if(!t)return exh();
+  $('how').innerHTML=`<ol>${t[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p><b>Deu certo se:</b> ${esc(t[2][0].toLowerCase()+t[2].slice(1))}</p><p class="er"><b>Erro comum:</b> ${esc(t[3][0].toLowerCase()+t[3].slice(1))}</p>`+(TS?'<button id="rd">Ouvir as instruções</button>':'');
+  if(TS)$('rd').onclick=()=>{if(demo)return quiet();quiet();demo={};$('rd').textContent='Parar o áudio';speak([E.n+'.',...t[1],'Deu certo se '+t[2],'Erro comum: '+t[3]],1,quiet)};
+  $('tut').open=!S.seen[E.id];vi=0;vid();exh();
+}
+function vid(){
+  const t=T[E.id],me=S.vid[E.id],L=[...(me?[['',me.id,me.s,'Vídeo escolhido por você']]:[]),...(VL[E.id]||[])],B=$('vid');
+  B.hidden=!L.length;$('swap').hidden=true;$('vurl').value='';
+  const ops=`<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(t[4])}" target="_blank" rel="noopener">Procurar mais</a><button id="vs">Usar outro link</button>`+(me?'<button id="vx">Tirar o meu vídeo</button>':'');
+  if(!L.length){B.innerHTML='';$('vt1').textContent='Ainda não há vídeo para este. Siga os passos e toque em “Ouvir a frase”.';$('vops').innerHTML=ops}
+  else{
+    vi%=L.length;const [arq,id,ini,n]=L[vi],web=location.protocol.startsWith('http'),url=`https://www.youtube.com/watch?v=${id}${ini?'&t='+ini+'s':''}`;
+    const yt=()=>{
+      B.innerHTML=`<img alt="" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg"><button><span>${web?'Ver o vídeo':'Ver no YouTube'}</span></button>`;
+      B.querySelector('img').onerror=e=>e.target.remove();
+      B.querySelector('button').onclick=()=>{quiet();
+        if(!web){window.open(url,'vozfirme','width=960,height=600');return}
+        B.innerHTML=`<iframe title="${esc(n)}" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1${ini?'&start='+ini:''}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}};
+    if(arq&&!semArq.has(arq)){
+      const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src='videos/'+arq+'.mp4#t=0.6';v.setAttribute('aria-label',n);
+      v.onloadedmetadata=()=>{if(ini&&v.duration>200)v.currentTime=ini}; // vídeo inteiro no lugar do trecho: pula para a parte certa
+      v.onerror=()=>{semArq.add(arq);if(v.isConnected)yt()};v.onplay=()=>{quiet();if(R.on)load()};B.replaceChildren(v);
+    }else yt();
+    $('vt1').textContent=n;
+    $('vops').innerHTML=(L.length>1?`<button id="vn">Outro vídeo (${vi+1} de ${L.length})</button>`:'')+`<a href="${url}" target="_blank" rel="noopener">Ver completo</a>`+ops;
+    if($('vn'))$('vn').onclick=()=>{vi=(vi+1)%L.length;vid()};
+  }
+  $('vs').onclick=()=>{$('swap').hidden=!$('swap').hidden;if(!$('swap').hidden)$('vurl').focus()};
+  if($('vx'))$('vx').onclick=()=>{delete S.vid[E.id];save();vi=0;vid()};
+}
+
+/* ---------- páginas ---------- */
+function view(v){
+  if(v!='treino'&&R.on)load();
+  for(const k of['treino','lista','voz','prog'])$('v-'+k).hidden=k!=v;
+  document.querySelectorAll('#nav button').forEach(b=>b.dataset.v==v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(v=='voz')vVoz();if(v=='prog')vProg();scrollTo(0,0);
+}
+$('cat').innerHTML=G.map(([k,n,d])=>`<div class="grp"><div><h3>${n}</h3><p class="mute">${d}</p></div><div class="exs">${Object.values(X).filter(e=>e.g==k).map(e=>`<button data-x="${e.id}"><b>${esc(e.n)}</b><small>${mins(e)}</small></button>`).join('')}</div></div>`).join('');
+async function vVoz(){
+  const p=f=>cl((Math.log2(f)-Math.log2(65))/(Math.log2(330)-Math.log2(65))*100,0,100);
+  $('vt').textContent=S.base?`Sua fala fica em torno de ${Math.round(S.base)} Hz (${note(S.base)})${S.low?`, e a nota grave confortável é ${Math.round(S.low)} Hz (${note(S.low)})`:''}.`:'Ainda não medi a sua voz. Leva um minuto, e até lá os exercícios usam uma altura média.';
+  const [a,b]=zone(),x1=p(hz(a)),x2=p(hz(b));
+  $('scale').innerHTML=`<span style="left:6px;bottom:8px">grave</span><span style="right:6px;bottom:8px">agudo</span>`+(S.base?`<div class="z" style="left:${x1}%;width:${x2-x1}%"></div><div class="m" style="left:${p(S.base)}%"></div><span style="left:${Math.min(x2+1,55)}%;top:12px;color:var(--voz)">sua fala</span><span style="left:${Math.min(x2+1,55)}%;top:44px;color:var(--alvo)">faixa da voz encorpada</span>`:'');
+  const L=(await recs('readonly',s=>s.getAll()))||[];L.sort((m,n)=>m.id-n.id);
+  $('recs').innerHTML='';const rf=L.filter(r=>r.ref);
+  for(const r of [...L].reverse()){
+    const li=document.createElement('li'),h=document.createElement('div'),s=document.createElement('small'),au=document.createElement('audio'),x=document.createElement('button');
+    h.textContent=new Date(r.id).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});s.textContent=r.n+(r.ref&&rf.length>1?r===rf[0]?', a primeira':r===rf.at(-1)?', a mais recente':'':'');h.append(s);
+    au.controls=true;au.src=URL.createObjectURL(r.b);x.textContent='Apagar';x.onclick=async()=>{if(x.dataset.s){await recs('readwrite',q=>q.delete(r.id));vVoz()}else{x.dataset.s=1;x.textContent='Apagar mesmo?'}};
+    li.append(h,au,x);$('recs').append(li);
+  }
+}
+function vPlan(){
+  const P=S.plan,B=$('pl');
+  if(!P){B.innerHTML='<h3>Plano de 30 dias</h3><p class="mute">Cinco minutos por dia e uma gravação por semana, sempre com o mesmo texto. No fim, você ouve o primeiro dia ao lado do último.</p><div class="row"><button class="go" id="pgo">Começar hoje</button></div>';$('pgo').onclick=()=>{S.plan=day();S.len=5;save();vPlan();side()};return}
+  const n=pday(day()),o=new Date(P+'T12:00'),dd=i=>day(new Date(o.getFullYear(),o.getMonth(),o.getDate()+i-1)),feitos=Array.from({length:30},(_,i)=>S.days[dd(i+1)]).filter(Boolean).length,gr=WK.filter(recIn).length;
+  B.innerHTML=`<h3>${n>30?'Plano concluído':'Plano de 30 dias: dia '+n}</h3><p>${feitos} ${feitos==1?'dia treinado':'dias treinados'} e ${gr} de 5 gravações.</p><div id="pd">${Array.from({length:30},(_,i)=>`<i class="${S.days[dd(i+1)]?'d':''} ${i+1==n?'h':''} ${[1,8,15,22,30].includes(i+1)?'r':''}">${i+1}</i>`).join('')}</div><p class="mute" style="font-size:15px">A linha embaixo do número marca os dias de gravar.</p><div class="row">${recDue(n)?'<button class="go" id="pg">Gravar o texto de hoje</button>':''}${gr>1?'<button id="pc">Comparar as gravações</button>':''}<button id="pr">${n>30?'Começar outro plano':'Recomeçar'}</button></div>`;
+  if($('pg'))$('pg').onclick=()=>{setQ(['ref'],1);view('treino')};if($('pc'))$('pc').onclick=()=>view('voz');
+  $('pr').onclick=e=>{if(n>30||e.target.dataset.s){S.plan=day();save();vPlan();side()}else{e.target.dataset.s=1;e.target.textContent='Recomeçar do dia 1?'}};
+}
+function vProg(){
+  vPlan();
+  const D=S.days,t=new Date(),on=i=>D[day(new Date(t.getFullYear(),t.getMonth(),t.getDate()-i))];
+  let st=0,i=on(0)?0:1;while(on(i)){st++;i++}
+  const T=Object.values(D).reduce((a,d)=>a+d.s,0);
+  $('kp').innerHTML=[[st,st==1?'dia seguido':'dias seguidos'],[Object.keys(D).length,Object.keys(D).length==1?'dia treinado':'dias treinados'],[Math.round(T/60),'minutos no total']].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('');
+  $('days').innerHTML=Array.from({length:28},(_,k)=>{const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-27+k);return`<i class="${D[day(d)]?'d':''}">${d.getDate()}</i>`}).join('');
+  const C=[['clareza','Clareza','% de palavras entendidas',100],['ppm','Ritmo de leitura','palavras por minuto; entre 120 e 170 é confortável de ouvir'],['ar','Fôlego no “sss”','segundos, melhor do dia'],['mmm','“Mmm” sustentado','segundos, melhor do dia']];
+  $('ch').innerHTML=C.map(([k,n,u,mx])=>{
+    const by={};for(const l of S.log)if(l.k==k)(by[l.d]=by[l.d]||[]).push(l.v);
+    const v=Object.entries(by).slice(-10).map(([d,a])=>[d,k=='ar'||k=='mmm'?Math.max(...a):a.reduce((x,y)=>x+y,0)/a.length]),M=mx||Math.max(...v.map(x=>x[1]));
+    return`<div><h3>${n}</h3><small class="mute">${u}</small>`+(v.length?`<div class="b">${v.map(([d,x])=>`<div style="height:${Math.max(3,x/M*82)}%" title="${d.split('-').reverse().join('/')}"><span>${num(x)}</span></div>`).join('')}</div>`:`<div class="e">Aparece depois do primeiro exercício com microfone.</div>`)+'</div>'}).join('');
+}
+
+/* ---------- eventos ---------- */
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)view(b.dataset.v)};
+$('micb').onclick=()=>{if(micOn()){if(R.on)load();micOff()}else{say('');mic()}};
+$('go').onclick=()=>{if(R.on){if(E.t=='clear')endClear();else if(E.t=='read'||R.t>3)finish();else load()}else start()};
+$('nx').onclick=()=>{if(R.on){if(E.t=='say')next()}else{E.off=(E.off||0)+1;const r=$('res').hidden;load();if(!r)$('go').textContent='Começar'}};
+$('hear').onclick=hear;
+$('tut').ontoggle=()=>exh();
+$('swap').onsubmit=e=>{e.preventDefault();const v=ytid($('vurl').value);if(!v)return say('Não reconheci esse link. Copie o endereço do vídeo no YouTube e cole de novo.');S.vid[E.id]=v;save();say('');vi=0;vid()};
+$('skip').onclick=()=>{qi=(qi+1)%Q.length;load()};
+$('ask').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){setQ(['ref'],1);return}S.chk=b.dataset.c?{d:day(),v:b.dataset.c}:null;save();setQ(plan())};
+$('oc').onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.o=='antes'?setQ(['calma','labios','lingua','mmm','pataka'],1,'Antes de gravar ou atender'):setQ(['bocejo','labios','esfria'],1,'Depois de falar muito')};
+$('len').onclick=e=>{const b=e.target.closest('button');if(b){S.len=+b.dataset.l;save();setQ(plan())}};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='back')return setQ(plan());qi=+b.dataset.i;load();top_()};
+$('cat').onclick=e=>{const b=e.target.closest('button');if(b){setQ([b.dataset.x],1);view('treino')}};
+$('bmed').onclick=()=>{setQ(['medir','grave'],1);view('treino')};
+$('bref').onclick=()=>{setQ(['ref'],1);view('treino')};
+$('wipe').onclick=()=>{$('wipe2').hidden=!$('wipe2').hidden};
+$('wipe2').onclick=async()=>{S={base:0,low:0,len:S.len,days:{},log:[],seen:{},vid:S.vid};save();await recs('readwrite',s=>s.clear());$('wipe2').hidden=true;setQ(plan());vProg()};
+addEventListener('keydown',e=>{if(e.target!=document.body||$('v-treino').hidden)return;if(e.key==' '){e.preventDefault();if(!$('go').disabled)$('go').click()}if(e.key=='ArrowRight'&&!$('nx').hidden)$('nx').click()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&R.on&&E.t!='read')load()});
+document.fonts?.ready.then(draw);
+setQ(plan());
+if(location.hash=='#teste')window.VF={T,VL,sing,FM,pitch,align,nrm,X,segs,get S(){return S},get R(){return R},setQ};
+}
+</script>
+</body>
+</html>
